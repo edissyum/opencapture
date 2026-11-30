@@ -50,8 +50,8 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
     const { formId } = useParams<{ formId: any }>();
     const i18nKey = (key: string) => key;
 
-    const uniqueUrlSettings = ['allow_supplier_autocomplete', 'change_form', 'create_supplier',
-        'refuse_document', 'update_supplier', 'validate_document'];
+    const securitySettings = ['allow_supplier_autocomplete', 'create_supplier', 'refuse_document',
+        'update_supplier', 'validate_document'];
     i18nKey('SETTINGS.change_form');
     i18nKey('SETTINGS.create_supplier');
     i18nKey('SETTINGS.refuse_document');
@@ -423,7 +423,7 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
         }
     };
 
-    const handleUpdateSettings = () => {
+    const handleUpdateSettings = (notif = true) => {
         if (isSubmitting) return;
 
         setIsSubmitting(true);
@@ -433,7 +433,9 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
         delete formSettingsCopy.labels;
         try {
             put(`forms/${ module }/update/${ formId }`, formSettingsCopy).then(() => {
-                showToast(t('FORMS.form_updated'), 'success');
+                if (notif) {
+                    showToast(t('FORMS.form_updated'), 'success');
+                }
                 setIsSubmitting(false);
             });
         } catch (error) {
@@ -460,8 +462,10 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
 
     const handleSubmitUniqueUrl = async () => {
         try {
+            handleUpdateSettings(false);
+
             await put(`forms/updateUniqueUrl/${ formId }`, formSettings.settings.unique_url);
-            showToast(t('SETTINGS.unique_url_updated'));
+            showToast(t('SETTINGS.specifics_updated'));
         } catch (error) {
             console.error(error);
         }
@@ -506,7 +510,7 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
                                 <Tabs.Tab value="details">{ t('SETTINGS.form_details') }</Tabs.Tab>
                                 <Tabs.Tab value="fields">{ t('SETTINGS.form_fields') }</Tabs.Tab>
                                 { module === 'verifier' && (
-                                    <Tabs.Tab value="unique_url">{ t('SETTINGS.unique_url') }</Tabs.Tab>
+                                    <Tabs.Tab value="security_unique_url">{ t('SETTINGS.security_unique_url') }</Tabs.Tab>
                                 ) }
                                 { module === 'splitter' && (
                                     <Tabs.Tab value="doctypes">{ t('FORMS.doctypes') }</Tabs.Tab>
@@ -586,12 +590,29 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
                             </div>
                         </Tabs.Panel>
                         { module === 'verifier' && (
-                            <Tabs.Panel value="unique_url" className="bg-(--bg-primary)! p-6">
+                            <Tabs.Panel value="security_unique_url" className="bg-(--bg-primary)! p-6">
                                 <div className='flex flex-col gap-4'>
+                                    <h2 className='text-lg font-bold'>{ t('USERS.security') }</h2>
+                                    { securitySettings.map((key: string) => (
+                                        <InputSwitch
+                                            id={ key }
+                                            key={ key }
+                                            label={ t(`SETTINGS.${key}`) }
+                                            checked={ formSettings.settings?.[key] }
+                                            onChange={ (value) => {
+                                                setFormSettings((prev: any) => ({
+                                                    ...prev,
+                                                    settings: { ...prev.settings, [key]: value }
+                                                }));
+                                            } }
+                                        />
+                                    )) }
+
+                                    <h2 className='text-lg font-bold'>{ t('SETTINGS.unique_url') }</h2>
                                     <Input
                                         id="expiration"
                                         type="number"
-                                        className='bg-(--bg-primary)'
+                                        className='w-1/4'
                                         label={ t('SETTINGS.expiration') }
                                         value={ formSettings.settings.unique_url?.expiration }
                                         onChange={ (e) => {
@@ -607,24 +628,6 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
                                             }));
                                         } }
                                     />
-
-                                    { uniqueUrlSettings.map((key: string) => (
-                                        <InputSwitch
-                                            id={ key }
-                                            key={ key }
-                                            label={ t(`SETTINGS.${key}`) }
-                                            checked={ formSettings.settings?.unique_url?.[key] }
-                                            onChange={ (value) => {
-                                                setFormSettings((prev: any) => ({
-                                                    ...prev,
-                                                    settings: {
-                                                        ...prev.settings,
-                                                        unique_url: { ...prev.settings?.unique_url, [key]: value }
-                                                    }
-                                                }));
-                                            } }
-                                        />
-                                    )) }
 
                                     <Button variant="primary" onClick={ handleSubmitUniqueUrl }>
                                         { t('GLOBAL.save_settings') }

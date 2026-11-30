@@ -214,7 +214,6 @@ export function SettingsGeneralSecurity() {
         defaultValues: {},
         mode: "onChange"
     });
-    console.log(ldapErrors)
 
     const currentMinLength = defaultWatch('minLength');
 

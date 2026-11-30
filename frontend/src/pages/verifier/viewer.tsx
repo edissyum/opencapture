@@ -191,7 +191,6 @@ export function VerifierViewerPage() {
         const fetchForm = async () => {
             try {
                 const res = await get(`/forms/verifier/getById/${ documentData.form_id }`);
-
                 if (res) {
                     setCurrentForm(res);
                     for (const output of res.outputs) {
@@ -1381,7 +1380,7 @@ export function VerifierViewerPage() {
                                             { zone.name }
                                         </Accordion.Control>
                                         <ActionIcon variant="transparent">
-                                            { supplierChanged && zone.id === 'supplier' && !readOnly && (
+                                            { supplierChanged && currentForm.settings?.update_supplier && zone.id === 'supplier' && !readOnly && (
                                                 <Edit
                                                     size={ 20 }
                                                     className='text-(--text-primary) hover:text-(--color-primary)'
@@ -1395,7 +1394,7 @@ export function VerifierViewerPage() {
                                                 />
                                             ) }
 
-                                            { !supplierExists && zone.id === 'supplier' && !readOnly && (
+                                            { !supplierExists && currentForm.settings?.create_supplier && zone.id === 'supplier' && !readOnly && (
                                                 <SquarePlus
                                                     size={ 20 }
                                                     className='text-(--text-primary) hover:text-(--color-primary)'
@@ -1498,7 +1497,7 @@ export function VerifierViewerPage() {
                                                                             id={ field.id }
                                                                             label={ t(field.label) }
                                                                             optionLabel={ field.id }
-                                                                            disabled={ disableFields }
+                                                                            disabled={ disableFields || !currentForm.settings?.allow_supplier_autocomplete }
                                                                             error={ errors[field.id] }
                                                                             required={ field.required }
                                                                             suggestions={ suggestionsSuppliers }
@@ -1574,7 +1573,8 @@ export function VerifierViewerPage() {
                             }) }>
                                 <Button className='w-full' variant='danger' onClick={ () => refuseDocument() }
                                         disabled={ loadingUpdateData || supplierChanged || !supplierExists
-                                            || formHasError || disableFields }>
+                                            || formHasError || disableFields
+                                            || !currentForm.settings?.refuse_document}>
                                     { !loadingUpdateRefuse ? t('FORMS.refuse') : t('FORMS.refuse_loading') }
                                 </Button>
                             </div>
@@ -1584,7 +1584,8 @@ export function VerifierViewerPage() {
                             }) }>
                                 <Button className='w-full' onClick={ () => validateDocument() }
                                         disabled={ loadingUpdateData || supplierChanged || (!supplierExists)
-                                            || formHasError || disableFields }>
+                                            || formHasError || disableFields
+                                            || !currentForm.settings?.validate_document }>
                                     { loadingUpdateValidate && !formHasError ? t('FORMS.validate_loading') : t('FORMS.validate') }
                                 </Button>
                             </div>
