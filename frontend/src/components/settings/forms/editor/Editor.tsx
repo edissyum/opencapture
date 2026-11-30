@@ -42,10 +42,22 @@ import { getAvailableFields } from "../../../../pages/settings/verifier/forms/av
 
 import { DoctypesTree } from "../../doctypes/doctypesTree";
 import { DoctypeDetails } from "../../doctypes/doctypesDetails";
+import Input from "../../../Input.tsx";
+import { InputSwitch } from "../../../InputSwitch.tsx";
 
 export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
     const { get, post, put } = AxiosApiCall();
     const { formId } = useParams<{ formId: any }>();
+    const i18nKey = (key: string) => key;
+
+    const uniqueUrlSettings = ['allow_supplier_autocomplete', 'change_form', 'create_supplier',
+        'refuse_document', 'update_supplier', 'validate_document'];
+    i18nKey('SETTINGS.change_form');
+    i18nKey('SETTINGS.create_supplier');
+    i18nKey('SETTINGS.refuse_document');
+    i18nKey('SETTINGS.update_supplier');
+    i18nKey('SETTINGS.validate_document');
+    i18nKey('SETTINGS.allow_supplier_autocomplete');
 
     const menuItems: any = [
         {
@@ -446,6 +458,15 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
         });
     };
 
+    const handleSubmitUniqueUrl = async () => {
+        try {
+            await put(`forms/updateUniqueUrl/${ formId }`, formSettings.settings.unique_url);
+            showToast(t('SETTINGS.unique_url_updated'));
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
     function mapField(field: any, module: "verifier" | "splitter") {
         const base = {
             id: field.id,
@@ -484,6 +505,9 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
                             <Scroller>
                                 <Tabs.Tab value="details">{ t('SETTINGS.form_details') }</Tabs.Tab>
                                 <Tabs.Tab value="fields">{ t('SETTINGS.form_fields') }</Tabs.Tab>
+                                { module === 'verifier' && (
+                                    <Tabs.Tab value="unique_url">{ t('SETTINGS.unique_url') }</Tabs.Tab>
+                                ) }
                                 { module === 'splitter' && (
                                     <Tabs.Tab value="doctypes">{ t('FORMS.doctypes') }</Tabs.Tab>
                                 ) }
@@ -561,6 +585,53 @@ export function FormEditor({ module }: { module: 'verifier' | 'splitter' }) {
                                 </Button>
                             </div>
                         </Tabs.Panel>
+                        { module === 'verifier' && (
+                            <Tabs.Panel value="unique_url" className="bg-(--bg-primary)! p-6">
+                                <div className='flex flex-col gap-4'>
+                                    <Input
+                                        id="expiration"
+                                        type="number"
+                                        className='bg-(--bg-primary)'
+                                        label={ t('SETTINGS.expiration') }
+                                        value={ formSettings.settings.unique_url?.expiration }
+                                        onChange={ (e) => {
+                                            setFormSettings((prev: any) => ({
+                                                ...prev,
+                                                settings: {
+                                                    ...prev.settings,
+                                                    unique_url: {
+                                                        ...prev.settings?.unique_url,
+                                                        expiration: parseInt(e.target.value)
+                                                    }
+                                                }
+                                            }));
+                                        } }
+                                    />
+
+                                    { uniqueUrlSettings.map((key: string) => (
+                                        <InputSwitch
+                                            id={ key }
+                                            key={ key }
+                                            label={ t(`SETTINGS.${key}`) }
+                                            checked={ formSettings.settings?.unique_url?.[key] }
+                                            onChange={ (value) => {
+                                                setFormSettings((prev: any) => ({
+                                                    ...prev,
+                                                    settings: {
+                                                        ...prev.settings,
+                                                        unique_url: { ...prev.settings?.unique_url, [key]: value }
+                                                    }
+                                                }));
+                                            } }
+                                        />
+                                    )) }
+
+                                    <Button variant="primary" onClick={ handleSubmitUniqueUrl }>
+                                        { t('GLOBAL.save_settings') }
+                                    </Button>
+                                </div>
+                            </Tabs.Panel>
+                        ) }
                         { module === 'splitter' && (
                             <Tabs.Panel value="doctypes">
                                 <DoctypeDetails

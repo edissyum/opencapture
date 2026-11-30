@@ -163,7 +163,7 @@ def update_form_unique_url(form_id):
     if not privileges.has_privileges(request.environ['user_id'], ['settings', 'verifier_settings']):
         return jsonify({'errors': gettext('UNAUTHORIZED_ROUTE'), 'message': f'/forms/updateUniqueUrl/{form_id}'}), 403
 
-    check, message = rest_validator(request.json['args'], [
+    check, message = rest_validator(request.json, [
         {'id': 'expiration', 'type': int, 'mandatory': False},
         {'id': 'change_form', 'type': bool, 'mandatory': False},
         {'id': 'refuse_document', 'type': bool, 'mandatory': False},
@@ -178,7 +178,7 @@ def update_form_unique_url(form_id):
             "message": message
         }, 400)
 
-    res = forms.update_form(form_id, {"settings": {"unique_url": request.json['args']}}, 'verifier')
+    res = forms.update_form(form_id, {"settings": {"unique_url": request.json}}, 'verifier')
     return make_response(jsonify(res[0])), res[1]
 
 
