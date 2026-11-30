@@ -94,8 +94,8 @@ def get_suppliers(_args):
 def get_supplier_by_id(supplier_id, full=True):
     select = ['*']
     if not full:
-        select = ["id", "name, lastname, vat_number, siret, siren, iban, duns, email, phone, address_id, "
-                  "skip_auto_validate", "document_lang"]
+        select = ["id", "name, lastname, firstname, vat_number, siret, siren, iban, duns, email, phone, address_id, "
+                  "skip_auto_validate", "document_lang", 'civility']
 
     supplier_info, error = accounts.get_supplier_by_id({'supplier_id': supplier_id, 'select': select})
 
