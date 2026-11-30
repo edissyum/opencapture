@@ -37,7 +37,7 @@
         "@mantine/hooks": "^9.8.3",
         "@monaco-editor/react": "^4.7.0",
         "@tailwindcss/vite": "^4.3.5",
-        "@tanstack/react-virtual": "^3.14.30",
+        "@tanstack/react-virtual": "^3.14.31",
         "@tinymce/tinymce-react": "^6.3.1",
         "axios": "^1.21.1",
         "dayjs": "^1.11.23",
