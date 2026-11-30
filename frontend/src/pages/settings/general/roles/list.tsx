@@ -157,7 +157,6 @@ export function SettingsGeneralRoles() {
             <Table
                 baseLink="/settings/general/roles/edit/"
                 data={ roles }
-                height="h-[40vh]"
                 actions={ actions }
                 pagination={ true }
                 columns={ columns }
