@@ -137,10 +137,13 @@ export function SettingsGeneralSecurity() {
     });
 
     const getZodString = () => {
-        return enabledAuth === 'ldap' && stepperIndex == 1
-            ? z.string().min(1)
-            : z.string().optional();
+        return enabledAuth === 'ldap' && stepperIndex == 1 ? z.string().min(1) : z.string().optional();
     };
+
+    const getZodNumber = () => {
+        return enabledAuth === 'ldap' && stepperIndex == 1 ? z.number() : z.number().optional();
+    };
+
     const ldapSynchronisationSchema = z.object({
         attributSourceUser: getZodString().describe(JSON.stringify({
             component: "input",
@@ -175,7 +178,7 @@ export function SettingsGeneralSecurity() {
             label: t("SECURITY.ldap_users_dn"),
             hint: t('SECURITY.ldap_users_dn_hint')
         })),
-        attributRoleDefault: z.number().describe(JSON.stringify({
+        attributRoleDefault: getZodNumber().describe(JSON.stringify({
             component: "select",
             required: enabledAuth === 'ldap' && stepperIndex == 1,
             label: t("SECURITY.attribut_role_default"),
@@ -201,7 +204,6 @@ export function SettingsGeneralSecurity() {
         },
         mode: "onChange"
     });
-
     const {
         control: ldapControl,
         setValue: ldapSetValue,
@@ -212,6 +214,7 @@ export function SettingsGeneralSecurity() {
         defaultValues: {},
         mode: "onChange"
     });
+    console.log(ldapErrors)
 
     const currentMinLength = defaultWatch('minLength');
 
@@ -246,6 +249,9 @@ export function SettingsGeneralSecurity() {
                 Object.entries(res.ldap_configurations[0].data).forEach(([key, value]: any) => {
                     if (key === 'port') {
                         value = Number(value);
+                    }
+                    if (key === 'attributRoleDefault') {
+                        value = value !== '' && value !== null && value !== undefined ? Number(value) : undefined;
                     }
                     ldapSetValue(key, value);
                 });
