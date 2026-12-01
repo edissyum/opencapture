@@ -101,7 +101,7 @@ def get_users(data):
     }
 
     if 'filter' in data and data['filter']:
-        allowed_filters = ['id', 'username', 'firstname', 'lastname']
+        allowed_filters = ['id', 'username', 'firstname', 'lastname', 'enabled']
         check_order, error = check_order_by(data['filter'], data['order'], allowed_filters)
         if not check_order:
             response = {

@@ -118,8 +118,9 @@ export function SettingsGeneralUsers() {
         { id: 'firstname', field: 'firstname', header: t('USERS.firstname'), sortable: true },
         { id: 'role', field: 'label', header: t('USERS.role') },
         {
-            id: 'status',
+            id: 'enabled',
             header: t('GLOBAL.status'),
+            sortable: true,
             body: (row: any) => (
                 <span
                     className={ `px-2 py-1 rounded-lg text-xs font-normal
