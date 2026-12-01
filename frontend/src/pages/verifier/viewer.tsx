@@ -264,8 +264,12 @@ export function VerifierViewerPage() {
             const response = await get(`accounts/suppliers/getById/${ idToUse }?full=false`);
             if (!response) return;
 
-            const addressResponse = await get(`accounts/getAdressById/${ response.address_id }`);
-            delete addressResponse.id;
+            let addressResponse: any = {};
+            if (response.address_id) {
+                addressResponse = await get(`accounts/getAdressById/${ response.address_id }`);
+                delete addressResponse.id;
+            }
+
             const supplierFull = {
                 ...response,
                 ...addressResponse
@@ -1208,9 +1212,9 @@ export function VerifierViewerPage() {
     return (
         <div className='flex h-full overflow-hidden'>
             { showSupplierEditor && (
-                <div className="fixed inset-0 z-50">
+                <div className="fixed inset-0 z-30">
                     <div className="absolute inset-0 bg-black/60"/>
-                    <div className="absolute top-0 right-0 h-full w-[70%] bg-(--bg-primary) animate-slide-in-right">
+                    <div className="absolute top-0 right-0 h-full w-[80%] bg-(--bg-primary) animate-slide-in-right">
                         <SupplierEditor
                             supplierId={ currentSupplier?.id }
                             newDatas={ tmpDocumentData?.datas || {} }

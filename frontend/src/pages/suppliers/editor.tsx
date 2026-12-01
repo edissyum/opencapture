@@ -182,6 +182,9 @@ export function SupplierEditor({
 
             Object.entries(source).forEach(([key, value]) => {
                 if (value !== undefined && value !== null) {
+                    if (key === 'civility') {
+                        value = value.toString();
+                    }
                     setValue(key as any, value);
                 }
             });
@@ -254,11 +257,7 @@ export function SupplierEditor({
             if (!regex) return true;
 
             return new RegExp(regex).test(value);
-        },
-        {
-            message: t("ACCOUNTS.invalid_vat_number"),
-        }
-        ).describe(JSON.stringify({
+        }, { message: t("ACCOUNTS.invalid_vat_number") } ).describe(JSON.stringify({
             component: "input",
             type: "text",
             required: vatMandatory,
@@ -281,11 +280,7 @@ export function SupplierEditor({
             if (!regex) return true;
 
             return new RegExp(regex).test(value);
-        },
-        {
-            message: t("ACCOUNTS.invalid_duns"),
-        }
-        ).describe(JSON.stringify({
+        }, { message: t("ACCOUNTS.invalid_duns") }).describe(JSON.stringify({
             component: "input",
             type: "text",
             required: !vatMandatory && !informalContact,
