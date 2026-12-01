@@ -41,7 +41,7 @@ export function SettingsGeneralSecurity() {
     const hasFetched = useRef(false);
 
     const [roles, setRoles] = useState<any>([]);
-    const [activeIndex, setActiveIndex] = useState<string[]>([]);
+    const [activeIndex, setActiveIndex] = useState<string>('');
     const [stepperIndex, setStepperIndex] = useState(0);
     const [loading, setLoading] = useState<boolean>(true);
     const [defaultAuth, setDefaultAuth] = useState<string>('');
@@ -228,7 +228,7 @@ export function SettingsGeneralSecurity() {
             if (res.login_method_name) {
                 setDefaultAuth(res.login_method_name[0].method_name);
                 setEnabledAuth(res.login_method_name[0].method_name);
-                setActiveIndex(res.login_method_name[0].method_name === 'default' ? ['default'] : ['ldap']);
+                setActiveIndex(res.login_method_name[0].method_name === 'default' ? 'default' : 'ldap');
             }
         };
 
@@ -350,8 +350,11 @@ export function SettingsGeneralSecurity() {
                 <ArrowRight size={ 18 }/>
             </div>
 
-            <Accordion chevronPosition="left" variant="separated" multiple defaultValue={ activeIndex }
-                       onChange={ (e) => setActiveIndex(e) }>
+            <Accordion chevronPosition="left" variant="separated" value={ activeIndex }
+                       onChange={ (e: any) => {
+                           setActiveIndex(e);
+                           setEnabledAuth(e);
+                       } }>
                 <Accordion.Item key='default' value='default'>
                     <div className='flex items-center'>
                         <Accordion.Control>
@@ -456,6 +459,7 @@ export function SettingsGeneralSecurity() {
 
             <div>
                 <Button className='mt-8'
+                        disabled={ !enabledAuth }
                         onClick={ enabledAuth === 'default' ? defaultHandleSubmit(handleUpdate) : ldapHandleSubmit(handleUpdate) }>
                     { t('GLOBAL.save_settings') }
                 </Button>
