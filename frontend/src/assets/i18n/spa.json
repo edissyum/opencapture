@@ -968,6 +968,8 @@
         "ldap_admin_password": "Contraseña de administrador LDAP",
         "ldap_attribut_source_user": "Atributo fuente de usuario",
         "ldap_attribut_source_user_hint": "ejemplo: uid",
+        "ldap_attribute_email": "Atributo email",
+        "ldap_attribute_email_hint": "ejemplo: mail",
         "ldap_attribute_first_name": "Atributo nombre de usuario",
         "ldap_attribute_first_name_hint": "ejemplo: givenname",
         "ldap_attribute_last_name": "Atributo apellido de usuario",

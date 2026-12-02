@@ -869,6 +869,7 @@ def ldap_users_synchro(ldap_synchronization_data):
         class_user = ldap_synchronization_data['classUser']
         attribut_first_name = ldap_synchronization_data['attributFirstName']
         attribut_last_name = ldap_synchronization_data['attributLastName']
+        attribut_email = ldap_synchronization_data.get('attributEmail')
         attribut_role_default = ldap_synchronization_data['attributRoleDefault']
         users_dn = ldap_synchronization_data['usersDN'] if 'usersDN' in ldap_synchronization_data else ''
         type_ad = ldap_synchronization_data['typeAD']
@@ -887,7 +888,7 @@ def ldap_users_synchro(ldap_synchronization_data):
                                                      users_dn, base_dn)
                     if list_ldap_users and list_ldap_users['status_search'] is True:
                         ldap_users_data = get_ldap_users_data(list_ldap_users, attribut_source_user, attribut_first_name,
-                                                              attribut_last_name)
+                                                              attribut_last_name, attribut_email)
                         if ldap_users_data and ldap_users_data['status_search']:
                             result_synchro = check_database_users(ldap_users_data['ldap_users_data'], attribut_role_default)
                         else:
@@ -923,7 +924,7 @@ def ldap_users_synchro(ldap_synchronization_data):
     return result_synchro, error
 
 
-def get_ldap_users_data(ldap_users_dict, user_id_attribut, firstname_attribut, lastname_attribut):
+def get_ldap_users_data(ldap_users_dict, user_id_attribut, firstname_attribut, lastname_attribut, email_attribut):
     try:
         if ldap_users_dict and ldap_users_dict['status_search'] is True:
             list_users_ldap = ldap_users_dict['ldap_users']
@@ -933,10 +934,12 @@ def get_ldap_users_data(ldap_users_dict, user_id_attribut, firstname_attribut, l
                 user_id = list_users_ldap[i][user_id_attribut][0] if user_id_attribut in list_users_ldap[i] else ''
                 givenname = list_users_ldap[i][firstname_attribut][0] if firstname_attribut in list_users_ldap[i] else ''
                 lastname = list_users_ldap[i][lastname_attribut][0] if lastname_attribut in list_users_ldap[i] else ''
+                email = list_users_ldap[i][email_attribut][0] if email_attribut in list_users_ldap[i] else ''
                 if user_id and givenname and lastname:
                     user_data.append(user_id.lower())
                     user_data.append(givenname)
                     user_data.append(lastname)
+                    user_data.append(email)
                     ldap_users_data.append(user_data)
             return {'status_search': True, 'ldap_users_data': ldap_users_data}
         else:
@@ -1044,6 +1047,7 @@ def check_database_users(ldap_users_data, default_role):
                             'set': {
                                 'firstname': str(ldap_user[1]),
                                 'lastname': str(ldap_user[2]),
+                                'email': str(ldap_user[3]),
                                 'role': default_role,
                                 'enabled': True
                             },
@@ -1072,6 +1076,7 @@ def check_database_users(ldap_users_data, default_role):
                     disabled_users += 1
                 else:
                     continue
+
     for user_to_create in ldap_users_data:
         if user_to_create[0] != 'Same' and user_to_create[0] != 'Updated':
             random_password = str(uuid.uuid4())
@@ -1080,7 +1085,7 @@ def check_database_users(ldap_users_data, default_role):
                 'username': user_to_create[0],
                 'firstname': user_to_create[1],
                 'lastname': user_to_create[2],
-                'email': '',
+                'email': user_to_create[3],
                 'password': hash_password,
                 'role': default_role,
                 'customers': [],

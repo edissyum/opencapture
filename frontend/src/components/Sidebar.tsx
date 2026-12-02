@@ -282,9 +282,9 @@ export default function Sidebar() {
                     onClick={ () => setUserPanelOpen((prev) => !prev) }>
                     <img src='/imgs/user.svg' alt='user profile'
                          className='shrink-0 size-8' { ...(collapsed && {
-                        "data-tooltip-id": "tooltip",
-                        "data-tooltip-content": `${ user.firstname } ${ user.lastname }`
-                    }) }/>
+                             "data-tooltip-id": "tooltip",
+                             "data-tooltip-content": `${ user.firstname } ${ user.lastname }`
+                         }) } />
 
                     { !collapsed &&
                         <>

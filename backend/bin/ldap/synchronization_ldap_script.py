@@ -49,7 +49,7 @@ def retrieve_ldap_synchronization_data():
         # Informations Ldap config
         global type_AD, domain_ldap, port_ldap, username_ldap_admin, password_ldap_admin, base_dn, prefix, suffix
         # Informations Ldap synchronization users
-        global user_id, firstname, lastname, class_user, object_class, default_password, default_role, users_dn
+        global user_id, firstname, lastname, email, class_user, object_class, default_password, default_role, users_dn
 
         _vars = create_classes_from_custom_id(CUSTOM_ID)
         database = _vars[0]
@@ -79,6 +79,7 @@ def retrieve_ldap_synchronization_data():
         users_dn = database_res['usersDN'] if 'usersDN' in database_res else ''
         firstname = database_res['attributFirstName']
         lastname = database_res['attributLastName']
+        email = database_res['attributEmail']
         class_user = database_res['classUser']
         object_class = database_res['classObject']
         default_role = database_res['attributRoleDefault']
@@ -153,10 +154,12 @@ def get_ldap_users_data(ldap_users_dict):
             user_ldap_id = list_users_ldap[i][user_id][0] if user_id in list_users_ldap[i] else ''
             givenname_user_ldap = list_users_ldap[i][firstname][0] if firstname in list_users_ldap[i] else ''
             lastname_user_ldap = list_users_ldap[i][lastname][0] if lastname in list_users_ldap[i] else ''
+            email_user_ldap = list_users_ldap[i][email][0] if email in list_users_ldap[i] else ''
             if user_ldap_id and givenname_user_ldap and lastname_user_ldap:
                 user_data.append(user_ldap_id.lower())
                 user_data.append(givenname_user_ldap)
                 user_data.append(lastname_user_ldap)
+                user_data.append(email_user_ldap)
                 ldap_users_data.append(user_data)
             else:
                 print_log('User has not been added because of missing information ==> user_id : ' + user_ldap_id)

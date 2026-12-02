@@ -145,12 +145,6 @@ export function SettingsGeneralSecurity() {
     };
 
     const ldapSynchronisationSchema = z.object({
-        attributSourceUser: getZodString().describe(JSON.stringify({
-            component: "input",
-            required: enabledAuth === 'ldap' && stepperIndex == 1,
-            label: t("SECURITY.ldap_attribut_source_user"),
-            hint: t('SECURITY.ldap_attribut_source_user_hint')
-        })),
         classObject: z.string().optional().describe(JSON.stringify({
             component: "input",
             label: t("SECURITY.ldap_class_object"),
@@ -160,18 +154,6 @@ export function SettingsGeneralSecurity() {
             component: "input",
             label: t("SECURITY.ldap_class_user"),
             hint: t('SECURITY.ldap_class_user_hint')
-        })),
-        attributFirstName: getZodString().describe(JSON.stringify({
-            component: "input",
-            required: enabledAuth === 'ldap' && stepperIndex == 1,
-            label: t("SECURITY.ldap_attribute_first_name"),
-            hint: t('SECURITY.ldap_attribute_first_name_hint')
-        })),
-        attributLastName: getZodString().describe(JSON.stringify({
-            component: "input",
-            required: enabledAuth === 'ldap' && stepperIndex == 1,
-            label: t("SECURITY.ldap_attribute_last_name"),
-            hint: t('SECURITY.ldap_attribute_last_name_hint')
         })),
         usersDN: z.string().optional().describe(JSON.stringify({
             component: "input",
@@ -186,6 +168,30 @@ export function SettingsGeneralSecurity() {
                 value: role.id,
                 label: role.label
             }))
+        })),
+        attributSourceUser: getZodString().describe(JSON.stringify({
+            component: "input",
+            required: enabledAuth === 'ldap' && stepperIndex == 1,
+            label: t("SECURITY.ldap_attribut_source_user"),
+            hint: t('SECURITY.ldap_attribut_source_user_hint')
+        })),
+        attributFirstName: getZodString().describe(JSON.stringify({
+            component: "input",
+            required: enabledAuth === 'ldap' && stepperIndex == 1,
+            label: t("SECURITY.ldap_attribute_first_name"),
+            hint: t('SECURITY.ldap_attribute_first_name_hint')
+        })),
+        attributLastName: getZodString().describe(JSON.stringify({
+            component: "input",
+            required: enabledAuth === 'ldap' && stepperIndex == 1,
+            label: t("SECURITY.ldap_attribute_last_name"),
+            hint: t('SECURITY.ldap_attribute_last_name_hint')
+        })),
+        attributEmail: z.string().optional().describe(JSON.stringify({
+            component: "input",
+            required: false,
+            label: t("SECURITY.ldap_attribute_email"),
+            hint: t('SECURITY.ldap_attribute_email_hint')
         }))
     });
 
