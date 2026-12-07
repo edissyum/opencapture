@@ -97,7 +97,7 @@ class FindSubject:
         for line in self.current_text:
             if line:
                 find = False
-                if subject in line.content:
+                if subject in line.content and cpt + 1 < len(self.current_text):
                     next_line = self.current_text[cpt + 1].content
                     next_line_pos = self.current_text[cpt + 1].position
                     if next_line:
