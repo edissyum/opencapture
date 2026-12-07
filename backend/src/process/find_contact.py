@@ -18,8 +18,10 @@
 
 import os
 import re
-import json
+import time
+import shlex
 import subprocess
+import tempfile
 from flask import current_app
 
 from ..controllers import accounts
@@ -39,54 +41,100 @@ MAPPING = {
     'FIRSTNAME': 'firstname'
 }
 
-def parse_output(output: str):
+GGUF_BINARY = 'llama-mtmd-cli'
+GGUF_MODEL = 'Qwen3-VL-2B-Instruct-FT-Q4_K_M.gguf'
+GGUF_MMPROJ = 'mmproj-Qwen3-VL-2B-Instruct-FT-f16.gguf'
+MAX_LOG_LENGTH = 3000
+
+
+def _truncate(text, length=MAX_LOG_LENGTH, tail=False):
+    text = '' if text is None else str(text)
+    if len(text) <= length:
+        return text
+    if tail:
+        return f'[...{len(text) - length} chars truncated...] ' + text[-length:]
+    return text[:length] + f' [...{len(text) - length} chars truncated...]'
+
+
+def parse_output(output: str, log):
     final_dict = {}
-    key_dict = ""
-    sep_bool = True
-    i = 0
-    length = len(output)
-    while i < length:
-        if output[i] == "<":
-            if output.startswith("<SEP>", i):
-                i += 5
-                sep_bool = True
+    ignored_tags = []
+    key = None
+    # Keep the fine-tuned model's tags, including repeated phone numbers.
+    # Tags are case-insensitive: the model may emit <K_LASTNAME> or <k_lastname>, with or without <SEP>.
+    for part in re.split(r"(<[^<>]*>)", output or ''):
+        if part.startswith('<') and part.endswith('>'):
+            tag = part.upper()
+            if tag == '<SEP>':
+                if key != 'PHONE':
+                    key = None
                 continue
-            else:
-                sep_bool = False
-                i += 1
-                key_dict = ""
-                while i < length and output[i] != ">":
-                    key_dict += output[i]
-                    i += 1
-        elif output[i] == ">":
-            i += 1
-            value_dict = ""
-            while i < length and output[i] != "<":
-                c = output[i]
-                if c not in "\n[]":
-                    value_dict += c
-                i += 1
-            key_name = key_dict[2:].upper()
-            if not sep_bool:
-                final_dict[key_name] = value_dict
-            elif key_dict == "K_PHONE":
-                cur = final_dict.get(key_name, [])
-                if not isinstance(cur, list):
-                    cur = [cur]
-                cur.append(value_dict)
-                final_dict[key_name] = cur
+            key = tag[3:-1].strip() if tag.startswith('<K_') else None
+            if key not in MAPPING:
+                if part not in ignored_tags:
+                    ignored_tags.append(part)
+                key = None
+            continue
+
+        value = part.replace('\n', '').replace('[', '').replace(']', '').strip()
+        if not key or not value:
+            continue
+        if key == 'PHONE' and key in final_dict:
+            previous = final_dict[key]
+            if not isinstance(previous, list):
+                previous = [previous]
+            if value not in previous:
+                previous.append(value)
+            final_dict[key] = previous
         else:
-            i += 1
+            final_dict[key] = value
+    if ignored_tags:
+        log.debug(f'[CONTACT_AI] parse_output: tags ignored (not in MAPPING) {ignored_tags}')
     return final_dict
 
 
+def normalize_contact(ai_contact, log):
+    found_contact = {}
+    for key, value in (ai_contact or {}).items():
+        if key not in MAPPING or not value:
+            log.debug(f'[CONTACT_AI] normalize: key {key!r} ignored (unknown key or empty value)')
+            continue
+        if key == 'PHONE':
+            # The legacy supplier table stores one phone number (VARCHAR(20)).
+            numbers = value if isinstance(value, list) else [value]
+            value = next((number.strip() for number in numbers
+                          if isinstance(number, str) and 0 < len(number.strip()) <= 20
+                          and any(char.isdigit() for char in number)), '')
+            log.debug(f'[CONTACT_AI] normalize: phone candidates {numbers!r} -> kept {value!r}')
+        if not isinstance(value, str) or not value.strip():
+            log.debug(f'[CONTACT_AI] normalize: key {key!r} ignored (no usable value)')
+            continue
+        value = value.strip()[:254]
+        if key in ('LASTNAME', 'COMPANY', 'CITY', 'STREET'):
+            value = value.upper()
+        elif key == 'FIRSTNAME':
+            value = value.capitalize()
+        elif key == 'EMAIL':
+            value = value.lower()
+        elif key == 'POSTAL_CODE' and len(value) != 5:
+            log.debug(f'[CONTACT_AI] normalize: postal code {value!r} rejected (length != 5)')
+            value = ''
+        # Match the SQL limits after case conversion as well.
+        found_contact[MAPPING[key]] = value[:50 if key == 'CITY' else 254]
+    log.debug(f'[CONTACT_AI] normalize: result {found_contact!r}')
+    return found_contact
+
+
 def get_glibc_version():
-    result = subprocess.run(
-        ["ldd", "--version"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["ldd", "--version"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return 0, 0
     out = (result.stdout + result.stderr).lower()
     m = re.search(r"glibc\s+(\d+)\.(\d+)", out) or re.search(r"(\d+)\.(\d+)", out)
     if m:
@@ -101,7 +149,7 @@ def has_cpu_flags():
     try:
         with open("/proc/cpuinfo", "r") as f:
             data = f.read().lower()
-    except FileNotFoundError:
+    except OSError:
         return False
 
     if "avx2" in data and "fma" in data:
@@ -110,27 +158,43 @@ def has_cpu_flags():
 
 
 def run_inference(img_path, log):
-    # Check all sub-folders for .gguf files
-    out = ""
-    workdir = None
-    for root, _, files in os.walk(current_app.config['CONTACT_MODEL']):
-        for filename in files:
-            if filename.lower().endswith(".gguf"):
-                workdir = root
-                break
-        if workdir is not None:
-            break
+    model_path = current_app.config.get('CONTACT_MODEL')
+    log.debug(f'[CONTACT_AI] run_inference: CONTACT_MODEL={model_path!r}, image type={type(img_path).__name__}')
+    if not model_path or img_path is None:
+        log.debug('[CONTACT_AI] run_inference: skipped (no model configured or no image)')
+        return {}
+
+    # The legacy caller may still provide a PIL image instead of a file path.
+    if not isinstance(img_path, (str, os.PathLike)):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            image_path = os.path.join(temp_dir, "contact.png")
+            img_path.convert("RGB").save(image_path)
+            log.debug(f'[CONTACT_AI] run_inference: PIL image saved to temporary file {image_path}')
+            return run_inference(image_path, log)
+
+    img_path = os.path.abspath(img_path)
+    if not os.path.isfile(img_path):
+        log.info('Contact inference skipped: image file not found')
+        log.debug(f'[CONTACT_AI] run_inference: missing image {img_path}')
+        return {}
+    log.debug(f'[CONTACT_AI] run_inference: image {img_path} ({os.path.getsize(img_path)} bytes)')
+
+    # The GGUF files are expected next to llama-mtmd-cli, at the root of the model folder.
+    workdir = os.path.abspath(model_path)
+    gguf_ok = os.path.isfile(os.path.join(workdir, GGUF_BINARY))
+    cpu_ok = has_cpu_flags()
+    glibc = get_glibc_version()
+    log.debug(f'[CONTACT_AI] Backend selection: {GGUF_BINARY} present={gguf_ok}, AVX2+FMA={cpu_ok}, '
+              f'glibc={glibc[0]}.{glibc[1]} (>= 2.39 required)')
 
     # Select the binary based on the glibc version and CPU flags
-    if workdir is not None and has_cpu_flags() and get_glibc_version() >= (2, 39):
-        num_threads = os.cpu_count() - 1
-        if num_threads <= 0:
-            num_threads = 1
+    if gguf_ok and cpu_ok and glibc >= (2, 39):
+        num_threads = max(1, (os.cpu_count() or 1) - 1)
 
         cmd = [
-            f"{workdir}/llama-mtmd-cli",
-            "-m", f"{workdir}/Qwen3-VL-2B-Instruct-FT-Q4_K_M.gguf",
-            "--mmproj", f"{workdir}/mmproj-Qwen3-VL-2B-Instruct-FT-f16.gguf",
+            f"{workdir}/{GGUF_BINARY}",
+            "-m", f"{workdir}/{GGUF_MODEL}",
+            "--mmproj", f"{workdir}/{GGUF_MMPROJ}",
             "--image", img_path,
             "--image-min-tokens", "256",
             "--image-max-tokens", "1024",
@@ -138,44 +202,85 @@ def run_inference(img_path, log):
             "--temp", "0.0",
             "-p", "Extract sender's data in a python dictionary"
         ]
+        log.debug('[CONTACT_AI] GGUF: backend selected, command: ' + ' '.join(shlex.quote(part) for part in cmd))
 
-        result = subprocess.run(
-            cmd,
-            text=True,
-            cwd=workdir,
-            capture_output=True
-        )
+        try:
+            start = time.perf_counter()
+            result = subprocess.run(
+                cmd,
+                text=True,
+                cwd=workdir,
+                capture_output=True
+            )
+            duration = time.perf_counter() - start
+            log.debug(f'[CONTACT_AI] GGUF: finished in {duration:.2f}s, exit code {result.returncode}')
+            if result.returncode == 0:
+                log.debug('[CONTACT_AI] GGUF: raw output: ' + _truncate(result.stdout))
+                parsed = parse_output(result.stdout.replace("\n", "").replace('"', ''), log)
+                log.debug(f'[CONTACT_AI] GGUF: parsed output: {parsed!r}')
+                if not parsed:
+                    log.debug('[CONTACT_AI] GGUF: no <K_...> tag recognised in the output')
+                return parsed
+            log.info(f'GGUF contact inference failed (exit code {result.returncode}); using Transformers')
+            log.debug('[CONTACT_AI] GGUF: stderr: ' + _truncate(result.stderr, tail=True))
+        except OSError as error:
+            log.info(f'Unable to launch GGUF contact inference: {error}; using Transformers')
+    else:
+        reasons = []
+        if not gguf_ok:
+            reasons.append(f'{GGUF_BINARY} not found in {workdir}')
+        if not cpu_ok:
+            reasons.append('CPU without AVX2/FMA')
+        if glibc < (2, 39):
+            reasons.append(f'glibc {glibc[0]}.{glibc[1]} < 2.39')
+        log.debug('[CONTACT_AI] GGUF backend not used: ' + '; '.join(reasons) + ' -> Transformers backend')
 
-        out = result.stdout.replace("\n", "").replace("\"", "")
-    else:  # Qwen3
+    # Qwen3 Transformers fallback, including Debian 12.
+    try:
         import torch
+        import transformers
         from transformers import Qwen3VLForConditionalGeneration, AutoProcessor
 
-        configurations = get_context_var('configurations', 10)
-        dtype_str = configurations.get('informalContactDtype', 'bfloat16')
+        log.debug(f'[CONTACT_AI] Transformers: torch {torch.__version__}, transformers {transformers.__version__}, '
+                  f'CUDA available={torch.cuda.is_available()}, threads={torch.get_num_threads()}')
+
+        # dtype configurable via la configuration 'informalContactDtype' (bfloat16 par défaut)
+        dtype_str = 'bfloat16'
+        dtype_source = 'default'
+        try:
+            configurations = get_context_var('configurations', 10)
+            if configurations and configurations.get('informalContactDtype'):
+                dtype_str = configurations['informalContactDtype']
+                dtype_source = 'configuration informalContactDtype'
+        except Exception as error:
+            log.info(f'Unable to read informalContactDtype configuration ({error}), using bfloat16')
 
         dtype_map = {
             "float32": torch.float32,
             "bfloat16": torch.bfloat16,
         }
-        try:
-            dtype = dtype_map[dtype_str]
-        except KeyError:
+        dtype = dtype_map.get(dtype_str)
+        if dtype is None:
             log.error(f"Unsupported dtype: {dtype_str}")
-            return None
+            return {}
+        log.debug(f'[CONTACT_AI] Transformers: dtype={dtype_str} ({dtype_source})')
 
+        start = time.perf_counter()
         model = Qwen3VLForConditionalGeneration.from_pretrained(
-            current_app.config['CONTACT_MODEL'],
+            model_path,
             device_map="auto",
             dtype=dtype
         )
         model.eval()
 
         processor = AutoProcessor.from_pretrained(
-            current_app.config['CONTACT_MODEL'],
+            model_path,
             min_pixels=256 * 32 * 32,
             max_pixels=1024 * 32 * 32
         )
+        log.debug(f'[CONTACT_AI] Transformers: model and processor loaded in {time.perf_counter() - start:.2f}s '
+                  f'on device {model.device}')
+
         messages = [{
             "role": "user",
             "content": [
@@ -192,8 +297,10 @@ def run_inference(img_path, log):
         )
         inputs.pop("token_type_ids", None)
         inputs = {k: v.to(model.device) for k, v in inputs.items()}
+        log.debug(f'[CONTACT_AI] Transformers: {inputs["input_ids"].shape[-1]} input tokens')
 
         with torch.inference_mode():
+            start = time.perf_counter()
             generated_ids = model.generate(
                 **inputs,
                 do_sample=False,
@@ -209,12 +316,22 @@ def run_inference(img_path, log):
                 skip_special_tokens=False,
                 clean_up_tokenization_spaces=False
             )
-            out = generated_texts[0]
+            nb_tokens = len(generated_ids_trimmed[0]) if generated_ids_trimmed else 0
+            log.debug(f'[CONTACT_AI] Transformers: generation finished in {time.perf_counter() - start:.2f}s, '
+                      f'{nb_tokens} tokens generated' + (' (max_new_tokens limit reached)' if nb_tokens >= 256 else ''))
 
-    data = parse_output(out)
-    if data and isinstance(data, str):
-        data = json.loads(data)
-    return data
+            raw = generated_texts[0] if generated_texts else ''
+            log.debug('[CONTACT_AI] Transformers: raw output: ' + _truncate(raw))
+            parsed = parse_output(raw, log) if raw else {}
+            log.debug(f'[CONTACT_AI] Transformers: parsed output: {parsed!r}')
+            if raw and not parsed:
+                log.debug('[CONTACT_AI] Transformers: no <K_...> tag recognised in the output')
+            return parsed
+
+    except Exception as error:
+        log.error(f'Qwen3 contact inference failed: {error}')
+        log.debug(f'[CONTACT_AI] Transformers: exception {type(error).__name__}: {error!r}')
+        return {}
 
 
 class FindContact:
@@ -226,6 +343,7 @@ class FindContact:
         self.customer_id = customer_id
 
     def search_contact(self, data_name, data_value):
+        self.log.debug(f'[CONTACT_AI] search_contact: searching existing third party by {data_name} = {data_value!r}')
         where = f"LOWER({data_name}) LIKE LOWER(%s)"
         args = {
             'select': ['accounts_supplier.id as supplier_id', '*'],
@@ -236,6 +354,8 @@ class FindContact:
         }
         existing_supplier = self.database.select(args)
         if existing_supplier:
+            self.log.debug(f'[CONTACT_AI] search_contact: {len(existing_supplier)} result(s), first supplier_id='
+                           f'{existing_supplier[0].get("supplier_id")}')
             if self.customer_id:
                 customer = self.database.select({
                     'select': ['siret', 'siren', 'vat_number'],
@@ -245,11 +365,15 @@ class FindContact:
                 })
 
                 if customer:
-                    if (existing_supplier[0]['siret'] == customer[0]['siret']
-                            or existing_supplier[0]['siren'] == customer[0]['siren']
-                            or existing_supplier[0]['vat_number'] == customer[0]['vat_number']):
-                        return {}
+                    for key in ('siret', 'siren', 'vat_number'):
+                        supplier_value = existing_supplier[0].get(key)
+                        customer_value = customer[0].get(key)
+                        if supplier_value and customer_value and supplier_value == customer_value:
+                            self.log.debug(f'[CONTACT_AI] search_contact: result rejected, same {key} as customer '
+                                           f'{self.customer_id} ({supplier_value!r})')
+                            return {}
             return existing_supplier[0]
+        self.log.debug(f'[CONTACT_AI] search_contact: no third party found by {data_name}')
         return {}
 
     def run(self):
@@ -257,21 +381,14 @@ class FindContact:
             self.log.info('No contact model configured, skipping contact search/creation')
             return None
 
-        found_contact = {}
+        self.log.debug(f'[CONTACT_AI] FindContact: start (image={self.image!r}, customer_id={self.customer_id!r})')
+        start = time.perf_counter()
         ai_contact = run_inference(self.image, self.log)
-        for key in ai_contact:
-            if ai_contact[key] and key in MAPPING.keys():
-                found_contact[MAPPING[key]] = ai_contact[key][:254]
-                if key in ('LASTNAME', 'COMPANY', 'CITY'):
-                    found_contact[MAPPING[key]] = found_contact[MAPPING[key]].upper()
-                elif key == 'FIRSTNAME':
-                    found_contact[MAPPING[key]] = found_contact[MAPPING[key]].capitalize()
-                elif key == 'EMAIL':
-                    found_contact[MAPPING[key]] = found_contact[MAPPING[key]].lower()
-                elif key == 'POSTAL_CODE' and len(found_contact[MAPPING[key]]) != 5:
-                    found_contact[MAPPING[key]] = ''
-                elif key == 'STREET':
-                    found_contact[MAPPING[key]] = found_contact[MAPPING[key]].upper()
+        self.log.debug(f'[CONTACT_AI] FindContact: inference done in {time.perf_counter() - start:.2f}s')
+        found_contact = normalize_contact(ai_contact, self.log)
+
+        if not found_contact:
+            self.log.debug('[CONTACT_AI] FindContact: no usable data returned by the AI')
 
         if 'email' in found_contact:
             contact = self.search_contact('email', found_contact['email'])
@@ -290,6 +407,7 @@ class FindContact:
         # Create contact if not exists
         if (('company' in found_contact and found_contact['company']) or
             ('lastname' in found_contact and found_contact['lastname'])):
+            self.log.debug('[CONTACT_AI] FindContact: no existing third party, creating an informal contact')
             address = ''
             if ('address' in found_contact and found_contact['address'] and 'num_address' in found_contact
                 and found_contact['num_address']):
@@ -298,17 +416,19 @@ class FindContact:
                 address = found_contact['address']
 
             address_data = {
-                'address1': address,
-                'address2': found_contact['additional_address'].title() if 'additional_address' in found_contact
+                'address1': address[:255],
+                'address2': found_contact['additional_address'].title()[:255] if 'additional_address' in found_contact
                             else '',
                 'city': found_contact['city'] if 'city' in found_contact else '',
                 'postal_code': found_contact['postal_code'] if 'postal_code' in found_contact else ''
             }
-            address = accounts.create_address(address_data)
-
-            address_id = None
-            if address:
-                address_id = address[0]['id']
+            self.log.debug(f'[CONTACT_AI] FindContact: address to create {address_data!r}')
+            address, status = accounts.create_address(address_data)
+            self.log.debug(f'[CONTACT_AI] FindContact: create_address -> status {status}, response {address!r}')
+            if status != 200 or not address.get('id'):
+                self.log.error('Unable to create contact address')
+                return None
+            address_id = address['id']
 
             found_contact = {
                 'bic': None,
@@ -327,11 +447,15 @@ class FindContact:
                 'firstname': found_contact['firstname'].capitalize() if 'firstname' in found_contact else '',
             }
             found_contact = dict(list(found_contact.items()) + list(address_data.items()))
-            contact = accounts.create_supplier(found_contact, True)
-            if contact:
+            self.log.debug(f'[CONTACT_AI] FindContact: third party to create {found_contact!r}')
+            contact, status = accounts.create_supplier(found_contact, True)
+            self.log.debug(f'[CONTACT_AI] FindContact: create_supplier -> status {status}, response {contact!r}')
+            if status == 200 and contact.get('id'):
                 contact_name = found_contact['name'] if found_contact['name'] else found_contact['lastname']
                 self.log.info(f'Third-party account created with AI : {contact_name}')
-                contact = contact[0]
                 found_contact['supplier_id'] = contact['id']
                 return ['', {}, found_contact, '']
+            self.log.error('Unable to create contact supplier')
+        elif found_contact:
+            self.log.debug('[CONTACT_AI] FindContact: neither company nor lastname found, no contact created')
         return None
