@@ -17,11 +17,10 @@
 
 import { t } from "i18next";
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { CloudUpload, Package } from "lucide-react";
 
 import { Select } from "./Select";
-import { Button } from "./Button";
 import { hasRequiredPermissions } from "./auth/auth";
 
 import { useUser } from "../services/hooks/useUser";
@@ -74,6 +73,9 @@ export default function TopBar() {
         disabled: !hasRequiredPermissions(user, [option.privilege])
     }));
 
+    const standardClasses = "flex items-center rounded-lg p-2.5 gap-2 hover:text-(--color-primary) text-(--text-secondary) font-semibold transition-colors border border-transparent";
+    const activeClasses = "bg-(--bg-selected) text-(--color-primary)! hover:text-(--color-primary)! border-(--border-primary)!";
+
     return (
         <header
             className="w-full flex shrink-0 items-center justify-between px-6 py-4 bg-(--bg-primary) border-b border-(--border-secondary)">
@@ -96,25 +98,29 @@ export default function TopBar() {
                     ) }
                 />
 
-                <Button
-                    size='md'
-                    to='/home'
-                    icon={ <Package size={ 24 }/> }
-                    className="font-semibold p-2.5!"
+                <Link
+                    to="/home"
+                    className={ `${ standardClasses } ${ location.pathname.includes('/home') && activeClasses }` }
                     onClick={ () => {
                         if (location.pathname == '/home') {
                             window.dispatchEvent(new Event('refreshHome'));
                         }
                     } }
                 >
+                    <Package size={ 24 }/>
                     { storedModule === 'verifier' ? t('VERIFIER.documents') : t('GLOBAL.batches') }
-                </Button>
+                </Link>
 
                 { hasRequiredPermissions(user, ['upload']) && (
-                    <Button to="/upload" icon={ <CloudUpload size={ 24 }/> } className="font-semibold p-2.5!" size='md'
-                            variant='no_bg'>
-                        { t('GLOBAL.upload') }
-                    </Button>
+                    <>
+                        <Link
+                            to="/upload"
+                            className={ `${ standardClasses } ${ location.pathname.includes('/upload') && activeClasses }` }
+                        >
+                            <CloudUpload size={ 24 }/>
+                            { t('GLOBAL.upload') }
+                        </Link>
+                    </>
                 ) }
             </div>
         </header>
