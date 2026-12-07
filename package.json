@@ -29,7 +29,7 @@
         "ngx-toastr": "^20.0.5",
         "remove-accents": "^0.5.0",
         "svg-country-flags": "^1.2.10",
-        "tinymce": "^8.11.0"
+        "tinymce": "^8.11.1"
     },
     "devDependencies": {
         "@angular-devkit/build-angular": "^20.3.16",
@@ -52,11 +52,11 @@
         "@ngx-translate/http-loader": "^17.0.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/d3-scale": "^4.0.9",
-        "@types/d3-selection": "^3.0.13",
+        "@types/d3-selection": "^3.0.14",
         "@types/d3-shape": "^3.2.0",
         "@types/node": "^25.9.0",
         "@vendure/ngx-translate-extract": "^10.3.2",
-        "eslint": "^10.15.0",
+        "eslint": "^10.16.0",
         "jquery": "^3.7.1",
         "monaco-editor": "^0.55.1",
         "postcss": "^8.5.34",

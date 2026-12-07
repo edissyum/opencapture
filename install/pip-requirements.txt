@@ -13,7 +13,7 @@ pyzbar==0.1.9
 pyjwt==2.15.1
 pyheif==0.8.0
 deskew==1.6.1
-pandas==3.1.1
+pandas==3.1.2
 factur-x==7.10
 kuyruk==10.2.3
 pillow==13.0.0
@@ -40,13 +40,13 @@ python-bidi==0.6.11
 pytesseract==0.3.13
 configparser==7.2.0
 scikit-learn==1.8.0
-pycryptodome==4.6.0
-transformers==5.24.1
+pycryptodome==4.7.0
+transformers==5.25.0
 accelerate==1.16.0
 python-magic==0.4.27
 pypdf[crypto]==7.2.0
 opencv-python==4.13.0.92
 --extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.15.0+cpu
-torchvision==0.29.2+cpu
-ultralytics==8.3.223
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.225
