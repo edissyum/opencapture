@@ -211,7 +211,7 @@ def return_text(img, tesseract_function, ocr):
 def found_data_recursively(log, data_name, ocr, file, nb_pages, text_by_pages, data_class, _res, files, configurations,
                            tesseract_function, convert_function):
     if data_name == 'contact':
-        data_class.image = files.open_image_return(files.jpg_name)
+        data_class.image = files.jpg_name
 
     data = data_class.run()
     if not data:
@@ -228,7 +228,7 @@ def found_data_recursively(log, data_name, ocr, file, nb_pages, text_by_pages, d
 
         image = files.open_image_return(improved_image)
         if data_name == 'contact':
-            data_class.image = image
+            data_class.image = improved_image
 
         data_class.text = return_text(image, tesseract_function, ocr)
 
@@ -567,9 +567,8 @@ def process(args, file, log, config, files, ocr, regex, database, docservers, co
                         i += 1
                 elif 'contact' in system_fields_to_find:
                     log.debug('Find informal contact using AI model')
-                    if current_app.config['CONTACT_MODEL'] is not None:
-                        image = files.open_image_return(files.jpg_name)
-                        supplier = find_contact.FindContact(ocr, log, regex, files, database, file, image, customer_id).run()
+                    if current_app.config['CONTACT_MODEL']:
+                        supplier = find_contact.FindContact(log, files.jpg_name, database, customer_id).run()
                     else:
                         log.info('The AI to detect contact is not available, skip it')
 
@@ -784,8 +783,8 @@ def process(args, file, log, config, files, ocr, regex, database, docservers, co
         if 'firstname_lastname' in system_fields_to_find and workflow_settings['input']['apply_process']:
             log.debug('Search for contact name in document using AI model')
             image = None
-            if current_app.config['CONTACT_MODEL'] is not None:
-                image = files.open_image_return(files.jpg_name)
+            if current_app.config['CONTACT_MODEL']:
+                image = files.jpg_name
             name_class = find_name.FindName(ocr, log, docservers, supplier, files, database, regex, datas['form_id'], file, current_app.config['CONTACT_MODEL'], image)
             datas = found_data_recursively(log, 'firstname_lastname', ocr, file, nb_pages, text_by_pages,
                                        name_class, datas, files, configurations, tesseract_function,

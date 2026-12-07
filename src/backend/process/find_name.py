@@ -19,7 +19,7 @@ import re
 import json
 from thefuzz import fuzz
 from src.backend.classes.Files import Files
-from src.backend.process.find_contact import run_inference
+from src.backend.process.find_contact import normalize_contact, run_inference
 from src.backend.functions import search_by_positions, search_custom_positions
 
 
@@ -61,6 +61,7 @@ class FindName:
         self.custom_page = False
         self.docservers = docservers
         self.contact_model = contact_model
+        self.ai_contact_checked = False
         self.footer_text = ocr.footer_text
         self.header_text = ocr.header_text
 
@@ -109,9 +110,10 @@ class FindName:
     def run(self):
         firstname = lastname = ''
 
-        if self.contact_model is not None:
+        if self.contact_model and not self.ai_contact_checked:
+            self.ai_contact_checked = True
             self.log.info('Using AI model to detect firstname and lastname. Only in first page.')
-            contact_data = run_inference(self.image)
+            contact_data = normalize_contact(run_inference(self.image, self.log))
 
             if 'firstname' in contact_data:
                 firstname = contact_data['firstname'].capitalize()
@@ -120,13 +122,17 @@ class FindName:
 
             if firstname and lastname:
                 self.log.info('Firstname and lastname found : ' + firstname + ' ' + lastname)
-                return {'firstname': firstname, 'lastname': lastname}, {}, self.nb_page
+                return [{'firstname': firstname, 'lastname': lastname}, {}, self.nb_page]
+
+            if firstname or lastname:
+                return [{key: value for key, value in (('firstname', firstname), ('lastname', lastname))
+                         if value}, {}, self.nb_page]
 
             if not firstname and not lastname:
                 if 'company' in contact_data:
                     self.log.info('Lastname and firstname not found, using company name as lastname : ' + contact_data['company'])
                     lastname = contact_data['company'].upper()
-                    return {'lastname': lastname}, {'lastname': {}}, self.nb_page
+                    return [{'lastname': lastname}, {}, self.nb_page]
 
 
         if not firstname and not lastname:
