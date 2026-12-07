@@ -110,30 +110,41 @@ class FindName:
     def run(self):
         firstname = lastname = ''
 
-        if self.contact_model and not self.ai_contact_checked:
+        if self.contact_model is None:
+            self.log.debug('[CONTACT_AI] FindName: no contact model loaded (CONTACT_MODEL is None), AI skipped')
+        elif self.ai_contact_checked:
+            self.log.debug(f'[CONTACT_AI] FindName: AI already run for this document, skipped '
+                           f'(page {self.nb_page}, improved={self.improved}, custom_page={self.custom_page})')
+
+        if self.contact_model is not None and not self.ai_contact_checked:
             self.ai_contact_checked = True
             self.log.info('Using AI model to detect firstname and lastname. Only in first page.')
-            contact_data = normalize_contact(run_inference(self.image, self.log))
+            self.log.debug(f'[CONTACT_AI] FindName: image={self.image!r}, model={self.contact_model!r}')
+            contact_data = normalize_contact(run_inference(self.image, self.log), self.log)
 
             if 'firstname' in contact_data:
                 firstname = contact_data['firstname'].capitalize()
             if 'lastname' in contact_data:
                 lastname = contact_data['lastname'].upper()
+            self.log.debug(f'[CONTACT_AI] FindName: AI firstname={firstname!r}, lastname={lastname!r}, '
+                           f'company={contact_data.get("company")!r}')
 
             if firstname and lastname:
                 self.log.info('Firstname and lastname found : ' + firstname + ' ' + lastname)
                 return [{'firstname': firstname, 'lastname': lastname}, {}, self.nb_page]
 
             if firstname or lastname:
+                self.log.debug('[CONTACT_AI] FindName: partial result kept (only firstname or lastname)')
                 return [{key: value for key, value in (('firstname', firstname), ('lastname', lastname))
                          if value}, {}, self.nb_page]
 
-            if not firstname and not lastname:
-                if 'company' in contact_data:
-                    self.log.info('Lastname and firstname not found, using company name as lastname : ' + contact_data['company'])
-                    lastname = contact_data['company'].upper()
-                    return [{'lastname': lastname}, {}, self.nb_page]
+            if 'company' in contact_data:
+                self.log.info('Lastname and firstname not found, using company name as lastname : ' +
+                              contact_data['company'])
+                lastname = contact_data['company'].upper()
+                return [{'lastname': lastname}, {}, self.nb_page]
 
+            self.log.debug('[CONTACT_AI] FindName: nothing found by the AI, falling back to names referential')
 
         if not firstname and not lastname:
             self.log.info('Searching firstname and lastname using names referential.')

@@ -538,6 +538,18 @@ def process(args, file, log, config, files, ocr, regex, database, docservers, co
     convert(file, files, ocr, nb_pages, tesseract_function, convert_function)
     log.debug('Converted document to images and extracted text using OCR for the first time successfully')
 
+    if 'contact' in system_fields_to_find or 'firstname_lastname' in system_fields_to_find:
+        log.debug('[CONTACT_AI] CONTACT_MODEL = ' + str(current_app.config['CONTACT_MODEL']) +
+                  ' (expected folder : ' + os.path.join(current_app.instance_path,
+                                                        'artificial_intelligence/contact/') + ')')
+    if 'contact' in system_fields_to_find:
+        if not workflow_settings['input']['apply_process']:
+            log.debug('[CONTACT_AI] Field "contact" ignored : apply_process is disabled in the workflow')
+        elif 'name' in system_fields_to_find:
+            log.debug('[CONTACT_AI] Field "contact" ignored : field "name" is also selected and takes precedence')
+        elif supplier and supplier[0] and supplier[2]:
+            log.debug('[CONTACT_AI] Field "contact" ignored : supplier already provided (upload / REST)')
+
     if workflow_settings['input']['apply_process']:
         log.debug('Start to find supplier or contact in document based on workflow settings')
         if 'name' in system_fields_to_find or 'contact' in system_fields_to_find :
@@ -769,6 +781,8 @@ def process(args, file, log, config, files, ocr, regex, database, docservers, co
                 log.info('No data found using AI LLM, fallback to standard processing')
                 ai_llm = False
 
+    if 'firstname_lastname' in system_fields_to_find and ai_llm:
+        log.debug('[CONTACT_AI] Field "firstname_lastname" ignored : data already found by the AI LLM')
     if workflow_settings['input']['apply_process'] and not ai_llm:
         log.debug('Start to find system fields in document based on workflow settings')
         if 'invoice_number' in system_fields_to_find:
@@ -782,6 +796,7 @@ def process(args, file, log, config, files, ocr, regex, database, docservers, co
 
         if 'firstname_lastname' in system_fields_to_find and workflow_settings['input']['apply_process']:
             log.debug('Search for contact name in document using AI model')
+            log.debug('[CONTACT_AI] firstname_lastname : image used for AI = ' + str(files.jpg_name))
             image = None
             if current_app.config['CONTACT_MODEL']:
                 image = files.jpg_name
