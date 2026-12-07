@@ -20,6 +20,18 @@
     @apply text-base;
 }
 
+.mantine-MultiSelect-input {
+    @apply h-12.5;
+    @apply text-base;
+    @apply cursor-pointer;
+    @apply bg-(--bg-primary);
+    @apply border-(--border-secondary);
+}
+
+.mantine-InputClearButton-root {
+    @apply bg-(--bg-primary)!;
+}
+
 .mantine-MultiSelect-inputField:disabled {
     @apply bg-transparent!;
 }
@@ -32,6 +44,7 @@
 .mantine-MultiSelect-pill {
     @apply h-8;
     @apply bg-(--bg-secondary);
+    @apply dark:bg-gray-300;
 
     & .mantine-Pill-label {
         @apply leading-8;
@@ -39,7 +52,11 @@
     }
 }
 
+.mantine-MultiSelect-option:hover {
+    @apply bg-(--bg-secondary);
+}
+
 .mantine-MultiSelect-option:where([data-checked]) {
-    @apply bg-(--bg-selected);
+    @apply bg-(--bg-selected)!;
     @apply text-(--color-primary);
 }
