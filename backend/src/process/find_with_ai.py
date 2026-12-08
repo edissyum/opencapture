@@ -159,8 +159,8 @@ class FindWithAI:
             try:
                 content = json.loads(content)
             except json.JSONDecodeError as e:
-                self.log.error(str(content))
-                self.log.error(f"Error decoding JSON response (maybe max_tokens is too low) : {e}")
+                self.log.warning(str(content))
+                self.log.warning(f"Error decoding JSON response (maybe max_tokens is too low) : {e}")
                 return None
 
             if self.llm_model['provider'] == 'gemini':
