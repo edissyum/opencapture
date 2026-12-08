@@ -49,9 +49,9 @@ configparser==7.3.0
 scikit-learn==1.9.1
 pycryptodome==4.7.0
 cryptography==50.0.2
-ultralytics==8.4.229
+ultralytics==8.4.230
 python-magic==0.4.27
-transformers==5.26.0
+transformers==5.27.0
 Flask-Limiter==4.1.1
 pypdf[crypto]==7.3.0
 qwen-vl-utils==0.0.14
