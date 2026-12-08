@@ -351,7 +351,7 @@ export function MonitoringList() {
                         name='search'
                         height='h-10'
                         value={ searchFilename }
-                        className='bg-(--bg-primary) w-96'
+                        className='bg-(--bg-primary) w-80'
                         placeholder={ t('MONITORING.search_filename') }
                         onChange={ (e) => setSearchFilename(e.target.value) }/>
                 </div>
