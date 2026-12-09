@@ -1,0 +1,9 @@
+info:
+    title: Open-Capture API
+    version: 1.0.0
+securityDefinitions:
+    Bearer:
+        in: header
+        type: apiKey
+        name: Authorization
+        description: "JWT Authorization header. Exemple: 'Bearer <token>'"

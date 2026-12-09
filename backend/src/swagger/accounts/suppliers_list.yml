@@ -1,0 +1,19 @@
+summary: Retrieve third party accounts list
+security:
+    -   Bearer: [ ]
+parameters:
+    -   $ref: '#/parameters/order'
+    -   $ref: '#/parameters/filter'
+    -   $ref: '#/parameters/search'
+    -   $ref: '#/parameters/offset'
+    -   $ref: '#/parameters/limit'
+responses:
+    200:
+        description: Third party accounts list
+        schema:
+            type: object
+            properties:
+                suppliers:
+                    type: array
+                    items:
+                        $ref: '#/definitions/Supplier'

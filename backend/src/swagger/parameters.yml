@@ -1,0 +1,25 @@
+order:
+    name: order
+    in: query
+    type: string
+    required: false
+filter:
+    name: filter
+    in: query
+    type: string
+    required: false
+search:
+    name: search
+    in: query
+    type: string
+    required: false
+offset:
+    name: offset
+    in: query
+    type: integer
+    required: false
+limit:
+    name: limit
+    in: query
+    type: integer
+    required: false

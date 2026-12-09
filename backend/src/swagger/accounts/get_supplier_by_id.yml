@@ -1,0 +1,17 @@
+summary: Retrieve third party by id
+security:
+    -   Bearer: [ ]
+parameters:
+    -   name: supplier_id
+        in: path
+        type: integer
+        required: true
+    -   name: full
+        in: query
+        type: boolean
+        required: false
+responses:
+    200:
+        description: Third party account
+        schema:
+            $ref: '#/definitions/Supplier'

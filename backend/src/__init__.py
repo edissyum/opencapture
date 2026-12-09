@@ -25,9 +25,9 @@ from flask_babel import Babel
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .rest.auth import limiter
+from .swagger import build_template
 from werkzeug.wrappers import Request
 from .main import create_classes_from_custom_id
-from .rest._swagger import definitions, parameters
 from flask import request, g as current_context, Flask, session, jsonify, has_request_context
 from .functions import is_custom_exists, retrieve_custom_from_url, retrieve_custom_path, is_custom_exists_from_url, \
     retrieve_custom_id_from_url, get_secret_key
@@ -113,28 +113,8 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=2, x_host=1, x_port=1)
 # per-tenant JWT secret, which is resolved per-request by the Middleware (see get_secret_key()).
 app.config['SECRET_KEY'] = os.urandom(32)
 
-swagger_template = {
-    "info": {
-        "title": "Open-Capture API",
-        "version": "1.0.0"
-    },
-    "securityDefinitions": {
-        "Bearer": {
-            "in": "header",
-            "type": "apiKey",
-            "name": "Authorization",
-            "description": "JWT Authorization header. Exemple: 'Bearer <token>'"
-        }
-    },
-    "parameters": parameters,
-    "definitions": definitions
-}
-
-Swagger(app, template=swagger_template)
-
-
+Swagger(app, template=build_template())
 CORS(app, supports_credentials=True)
-
 limiter.init_app(app)
 
 @app.teardown_appcontext

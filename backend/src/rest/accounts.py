@@ -18,6 +18,7 @@
 import os
 import base64
 import mimetypes
+from flasgger import swag_from
 from flask_babel import gettext
 from flask import Blueprint, request, make_response, jsonify
 
@@ -30,30 +31,9 @@ bp = Blueprint('accounts', __name__, url_prefix='/ws/')
 swag = {"swag": True, "tags": ["Accounts"]}
 
 @bp.route('accounts/suppliers/list', methods=['GET'], **swag)
+@swag_from('../swagger/accounts/suppliers_list.yml')
 @auth.token_required
 def suppliers_list():
-    """Retrieve third party accounts list
-    ---
-    security:
-      - Bearer: []
-    parameters:
-        - $ref: '#/parameters/order'
-        - $ref: '#/parameters/filter'
-        - $ref: '#/parameters/search'
-        - $ref: '#/parameters/offset'
-        - $ref: '#/parameters/limit'
-    responses:
-        200:
-            description: Third party accounts list
-            schema:
-                type: object
-                properties:
-                    suppliers:
-                        type: array
-                        items:
-                            $ref: '#/definitions/Supplier'
-    """
-
     if 'skip' not in request.environ or not request.environ['skip']:
         if not privileges.has_privileges(request.environ['user_id'], ['suppliers_list | access_verifier']):
             return jsonify({'errors': gettext('UNAUTHORIZED_ROUTE'), 'message': '/accounts/suppliers/list'}), 403
@@ -76,27 +56,9 @@ def suppliers_list():
 
 
 @bp.route('accounts/suppliers/getById/<int:supplier_id>', methods=['GET'],  **swag)
+@swag_from('../swagger/accounts/get_supplier_by_id.yml')
 @auth.token_required
 def get_supplier_by_id(supplier_id):
-    """Retrieve third party by id
-    ---
-    security:
-        - Bearer: []
-    parameters:
-        - name: supplier_id
-          in: path
-          type: integer
-          required: true
-        - name: full
-          in: query
-          type: boolean
-          required: false
-    responses:
-        200:
-            description: Third party account
-            schema:
-                $ref: '#/definitions/Supplier'
-    """
     if not privileges.has_privileges(request.environ['user_id'], ['suppliers_list | access_verifier']):
         return jsonify({'errors': gettext('UNAUTHORIZED_ROUTE'),
                         'message': f'/accounts/suppliers/getById/{supplier_id}'}), 403
