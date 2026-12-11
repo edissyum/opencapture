@@ -555,6 +555,7 @@ def update_llm_model(model_llm_id, data):
             'url': data['url'],
             'name': data['name'],
             'api_key': data['api_key'],
+            'username': data['username'],
             'provider': data['provider'],
             'json_content': json.dumps(data['json_content'])
         }

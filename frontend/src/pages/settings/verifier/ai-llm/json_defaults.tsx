@@ -14,18 +14,18 @@
 
  @dev : Nathan CHEVAL <nathan.cheval@edissyum.com> */
 
-export const defaultPromptText: string = "Extract the following from the provided invoice text:\n" +
-    "Supplier: name, address, postal code, city, country, VAT number, email, iban\n" +
-    "Invoice: invoice number, order_number, quotation_number, document date, due date, currency, total excl. tax, total tax, total incl. tax, vat rate.\n" +
-    "Line Items: description, quantity, unit price, tax rate, line total excl. tax, line total incl. tax.\n" +
-    "If a field is missing or not applicable, set empty.\n" +
-    "Date format: ISO 8601 (YYYY-MM-DD).\n" +
-    "If value is iban, rib or number, remove spaces.\n" +
-    "Currency format: 3-letter ISO currency code (e.g., EUR, USD).\n" +
-    "VAT rate format: percentage (e.g., 20.00).\n" +
-    "If the invoice has no VAT, set vat_amount and vat_rate to 0.\n" +
-    "If the invoice has no line items, set line_items to an empty array.\n" +
-    "Do not add commentary.\n" +
+export const defaultPromptText: string = "Extract the following from the provided invoice text: " +
+    "Supplier: name, address, postal code, city, country, VAT number, email, iban " +
+    "Invoice: invoice number, order_number, quotation_number, document date, due date, currency, total excl. tax, total tax, total incl. tax, vat rate. " +
+    "Line Items: description, quantity, unit price, tax rate, line total excl. tax, line total incl. tax. " +
+    "If a field is missing or not applicable, set empty. " +
+    "Date format: ISO 8601 (YYYY-MM-DD). " +
+    "If value is iban, rib or number, remove spaces. " +
+    "Currency format: 3-letter ISO currency code (e.g., EUR, USD). " +
+    "VAT rate format: percentage (e.g., 20.00). " +
+    "If the invoice has no VAT, set vat_amount and vat_rate to 0. " +
+    "If the invoice has no line items, set line_items to an empty array. " +
+    "Do not add commentary. " +
     "If it's not an invoice, respond with an empty JSON object.";
 
 export const defaultPrompts: any = [
@@ -239,7 +239,7 @@ export const defaultJsonContent: any = {
                             "email": { "type": "string" },
                             "iban": { "type": "string" }
                         },
-                        "required": ["name", "address", "postal_code", "city", "country", "vat_number", "email"],
+                        "required": ["name", "address", "postal_code", "city", "country", "vat_number", "email"]
                     }
                 },
             }
@@ -316,6 +316,30 @@ export const defaultJsonContent: any = {
                         }
                     },
                     { "type": "text", "text": defaultPromptText }
+                ]
+            }
+        ]
+    },
+    "serenia": {
+        "model": "deliberations",
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "document",
+                        "source": {
+                            "type": "base64",
+                            "media_type": "application/pdf",
+                            "data": "##FILE_NAME##"
+                        }
+                    },
+                    {
+                        "type": "text",
+                        "text": "Extract deliberation date, deliberation number, entity name and object. " +
+                                "Entity name is based on the image on the top left in the first page " +
+                                "Object could be in first or second page"
+                    }
                 ]
             }
         ]

@@ -456,6 +456,7 @@ CREATE TABLE "ai_llm" (
     "name"         VARCHAR(50)  NOT NULL,
     "provider"     VARCHAR(50)  NOT NULL,
     "url"          VARCHAR(255),
+    "username"     VARCHAR(255),
     "api_key"      VARCHAR(255),
     "json_content" JSONB        DEFAULT '{}',
     "settings"     JSONB        DEFAULT '{}',

@@ -16,7 +16,7 @@
 
 import { z } from "zod";
 import { t } from "i18next";
-import { Copy } from "lucide-react";
+import { Copy, TriangleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Editor } from "@monaco-editor/react";
 import { useEffect, useRef, useState } from "react";
@@ -48,6 +48,7 @@ export function SettingsVerifierAiLLMEditor() {
     const [dataCopied, setDataCopied] = useState(false);
     const [aiLLMJson, setAiLLMJson] = useState<string>("");
     const [selectedProvider, setSelectedProvider] = useState('mistral');
+    const [selectedProviderFull, setSelectedProviderFull] = useState<any>({});
     const [providerUrlPlaceholder, setProviderUrlPlaceholder] = useState('');
     const skipJsonUpdate = useRef(false);
 
@@ -106,6 +107,13 @@ export function SettingsVerifierAiLLMEditor() {
                 { type: "output", price: 0.020 }
             ],
             ocr_placeholder: "##FILE_NAME##"
+        },
+        {
+            name: "serenia",
+            label: "SerenIA (SLM)",
+            url: "https://serenia.edissyum.com/vision/messages",
+            logo: "/imgs/ai-llm/serenia.svg",
+            ocr_placeholder: "##FILE_NAME##"
         }
     ];
 
@@ -132,12 +140,23 @@ export function SettingsVerifierAiLLMEditor() {
             label: t("AI-LLM.name")
         }))
     });
+
+    const getZodString = () => {
+        return selectedProvider == "serenia" ? z.string().min(1) : z.string().optional();
+    };
     const apiSchema: any = z.object({
         url: z.string().min(1).describe(JSON.stringify({
             component: "input",
             required: true,
             placeholder: providerUrlPlaceholder,
             label: t("AI-LLM.url")
+        })),
+        username: getZodString().describe(JSON.stringify({
+            component: "input",
+            type: "text",
+            required: selectedProvider == "serenia",
+            show: selectedProvider == "serenia",
+            label: t("USERS.username")
         })),
         api_key: z.string().min(1).describe(JSON.stringify({
             component: "input",
@@ -158,7 +177,6 @@ export function SettingsVerifierAiLLMEditor() {
             type: "number"
         }))
     });
-
     type FormData = z.infer<typeof detailsSchema> & z.infer<typeof apiSchema> & z.infer<typeof costsSchema>;
     const { control, handleSubmit, setValue, formState: { errors } } = useForm<FormData>({
         mode: 'onChange',
@@ -189,6 +207,7 @@ export function SettingsVerifierAiLLMEditor() {
 
         if (aiLLM.provider !== selectedProvider) skipJsonUpdate.current = true;
         setSelectedProvider(aiLLM.provider);
+        setSelectedProviderFull(aiLLM);
     }, [aiLLM]);
 
     // Validate JSON content and check for placeholder and if json was updated by user
@@ -208,8 +227,8 @@ export function SettingsVerifierAiLLMEditor() {
         const provider: any = providers.find((p: any) => p.name === selectedProvider);
         if (provider) {
             setValue('url', provider.url);
-            setValue('input_price', provider.costs.find((c: any) => c.type === 'input')?.price);
-            setValue('output_price', provider.costs.find((c: any) => c.type === 'output')?.price);
+            setValue('input_price', provider.costs?.find((c: any) => c.type === 'input')?.price);
+            setValue('output_price', provider.costs?.find((c: any) => c.type === 'output')?.price);
 
             setProviderUrlPlaceholder(provider.url);
             setOcrPlaceholder(provider.ocr_placeholder);
@@ -294,7 +313,10 @@ export function SettingsVerifierAiLLMEditor() {
                     <div className='flex gap-4'>
                         { providers.map((provider: any) => (
                             <div key={ provider.name }
-                                 onClick={ () => setSelectedProvider(provider.name) }
+                                 onClick={ () => {
+                                     setSelectedProvider(provider.name);
+                                     setSelectedProviderFull(provider);
+                                 } }
                                  className={ `border border-(--border-secondary) hover:border-(--border-primary) transition-colors
                                               rounded-lg px-8 py-3 cursor-pointer flex items-center justify-center gap-4
                                               ${ selectedProvider === provider.name ? 'bg-(--bg-selected) border-(--color-primary)' : '' } ` }
@@ -306,17 +328,19 @@ export function SettingsVerifierAiLLMEditor() {
                     </div>
                 </div>
 
-                <div className='flex flex-col gap-3'>
-                    <p className="text-lg font-semibold">
-                        { t('AI-LLM.costs') }
-                    </p>
-                    <p className='text-sm text-(--text-secondary) w-1/2'>
-                        { t('AI-LLM.costs_description') }
-                    </p>
-                    <div className='w-1/2'>
-                        <DynamicForm errors={ errors } control={ control } schema={ costsSchema } grid={ 2 }/>
+                { selectedProviderFull.costs && (
+                    <div className='flex flex-col gap-3'>
+                        <p className="text-lg font-semibold">
+                            { t('AI-LLM.costs') }
+                        </p>
+                        <p className='text-sm text-(--text-secondary) w-1/2'>
+                            { t('AI-LLM.costs_description') }
+                        </p>
+                        <div className='w-1/2'>
+                            <DynamicForm errors={ errors } control={ control } schema={ costsSchema } grid={ 2 }/>
+                        </div>
                     </div>
-                </div>
+                ) }
 
                 <div className='flex flex-col gap-4'>
                     <h1 className="text-lg font-semibold">
@@ -332,15 +356,15 @@ export function SettingsVerifierAiLLMEditor() {
                         { t('AI-LLM.json_content_invalid') }
                     </Hint>
                 ) }
+
                 { !containsPlaceholder && (
-                    <Hint variant="warning">
+                    <div className={ `p-4 border-0 border-l-4 font-semibold bg-yellow-500/10 border-yellow-500 flex items-center gap-1 mb-4` }>
+                        <TriangleAlert className={ `text-yellow-700 mr-2 shrink-0` }/>
                         { t('AI-LLM.json_content_hint_prefix') }
-                        <span className='bg-(--bg-selected) border-(--border-primary) text-(--color-primary)
-                                         p-1 rounded-md'>
+                        <span className='bg-(--bg-selected) border-(--border-primary) text-(--color-primary) p-1 rounded-md'>
                             { ocrPlaceholder }
                         </span>
-                        <span onClick={ handleCopy }
-                              className='bg-(--bg-selected) border-(--border-primary) p-1.5 rounded-md cursor-pointer relative'>
+                        <span onClick={ handleCopy } className='bg-(--bg-selected) border-(--border-primary) p-1.5 rounded-md cursor-pointer relative'>
                             <div
                                 className={ `absolute opacity-0 top-0 left-1/2 -translate-x-1/2 text-nowrap ${ dataCopied ? '-top-10! opacity-100!' : '' }
                                               transition-all bg-[#E4DDD3] border-(--border-primary) p-1.5 rounded-md` }>
@@ -349,7 +373,7 @@ export function SettingsVerifierAiLLMEditor() {
                             <Copy size={ 18 }/>
                         </span>
                         { t('AI-LLM.json_content_hint_suffix') }
-                    </Hint>
+                    </div>
                 ) }
 
                 <div className="relative">

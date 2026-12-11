@@ -246,6 +246,7 @@ def update_ai_llm(model_llm_id):
         {'id': 'name', 'type': str, 'mandatory': True},
         {'id': 'api_key', 'type': str, 'mandatory': True},
         {'id': 'provider', 'type': str, 'mandatory': True},
+        {'id': 'username', 'type': str, 'mandatory': False},
         {'id': 'settings', 'type': dict, 'mandatory': False},
         {'id': 'json_content', 'type': dict, 'mandatory': True}
     ])

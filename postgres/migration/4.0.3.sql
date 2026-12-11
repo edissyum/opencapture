@@ -24,3 +24,4 @@ UPDATE "form_model_settings"
 SET "settings" = "settings" || '{"update_supplier": true}'::jsonb
 WHERE "module" = 'verifier'  AND NOT "settings" ? 'update_supplier';
 
+ALTER TABLE "ai_llm" ADD COLUMN "username" VARCHAR(255);
