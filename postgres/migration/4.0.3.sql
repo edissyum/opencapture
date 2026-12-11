@@ -25,3 +25,7 @@ SET "settings" = "settings" || '{"update_supplier": true}'::jsonb
 WHERE "module" = 'verifier'  AND NOT "settings" ? 'update_supplier';
 
 ALTER TABLE "ai_llm" ADD COLUMN "username" VARCHAR(255);
+
+UPDATE ai_llm
+SET json_content = replace(json_content::text, '##FILE_NAME##', '##ENCODED_FILECONTENT##')::jsonb
+WHERE json_content::text LIKE '%##FILE_NAME##%';

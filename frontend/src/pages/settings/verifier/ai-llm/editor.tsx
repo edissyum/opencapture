@@ -73,7 +73,7 @@ export function SettingsVerifierAiLLMEditor() {
                 { type: "input", price: 0.86000 },
                 { type: "output", price: 0.00000 }
             ],
-            ocr_placeholder: "##FILE_NAME##"
+            ocr_placeholder: "##ENCODED_FILECONTENT##"
         },
         {
             name: "gemini",
@@ -106,14 +106,14 @@ export function SettingsVerifierAiLLMEditor() {
                 { type: "input", price: 0.004 },
                 { type: "output", price: 0.020 }
             ],
-            ocr_placeholder: "##FILE_NAME##"
+            ocr_placeholder: "##ENCODED_FILECONTENT##"
         },
         {
             name: "serenia",
             label: "SerenIA (SLM)",
-            url: "https://serenia.edissyum.com/vision/messages",
+            url: "https://serenia.edissyum.com/ai/vision",
             logo: "/imgs/ai-llm/serenia.svg",
-            ocr_placeholder: "##FILE_NAME##"
+            ocr_placeholder: "##ENCODED_FILECONTENT##"
         }
     ];
 

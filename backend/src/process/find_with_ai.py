@@ -94,7 +94,7 @@ class FindWithAI:
             json_content_str = json.dumps(self.llm_model['json_content'])
             json_content_str = json_content_str.replace('"##OCR_CONTENT##"', json.dumps(ocr_content))
             self.llm_model['json_content'] = json.loads(json_content_str)
-        elif '##FILE_NAME##' in str(self.llm_model['json_content']):
+        elif '##ENCODED_FILECONTENT##' in str(self.llm_model['json_content']):
             with open(file_path, 'rb') as file:
                 file_data = file.read()
                 import base64
@@ -108,7 +108,7 @@ class FindWithAI:
                     file_content = 'data:' + str(mimetype) + ';base64,' + fileb64
 
                 json_content_str = json.dumps(self.llm_model['json_content'])
-                json_content_str = json_content_str.replace('"##FILE_NAME##"', json.dumps(file_content))
+                json_content_str = json_content_str.replace('"##ENCODED_FILECONTENT##"', json.dumps(file_content))
                 self.llm_model['json_content'] = json.loads(json_content_str)
 
         headers = {

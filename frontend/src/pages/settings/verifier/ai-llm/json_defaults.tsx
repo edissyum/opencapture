@@ -39,55 +39,61 @@ export const defaultPrompts: any = [
     }
 ];
 
-export const defaultResponseFormat : any = {
+export const defaultInvoiceSchema: any = {
+    "type": "object",
+    "properties": {
+        "supplier": {
+            "type": "object",
+            "properties": {
+                "name": { "type": "string" },
+                "address1": { "type": "string" },
+                "postal_code": { "type": "string" },
+                "city": { "type": "string" },
+                "country": { "type": "string" },
+                "vat_number": { "type": "string" },
+                "siret": { "type": "string" },
+                "siren": { "type": "string" },
+                "email": { "type": "string" },
+                "iban": { "type": "string" }
+            },
+            "required": ["name", "address1", "postal_code", "city", "country", "vat_number", "email"],
+            "additionalProperties": false
+        },
+        "order_number": { "type": "string" },
+        "invoice_number": { "type": "string" },
+        "delivery_number": { "type": "string" },
+        "quotation_number": { "type": "string" },
+        "document_date": { "type": "string", "format": "date" },
+        "document_due_date": { "type": "string", "format": "date" },
+        "line_items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "reference": { "type": "string" },
+                    "description": { "type": "string" },
+                    "quantity": { "type": "number" },
+                    "unit_price": { "type": "number" },
+                    "total_price": { "type": "number" }
+                },
+                "required": ["description", "quantity", "unit_price", "total_price"],
+                "additionalProperties": false
+            }
+        },
+        "currency": { "type": "string" },
+        "vat_rate": { "type": "number" },
+        "total_ht": { "type": "number" },
+        "total_ttc": { "type": "number" },
+        "total_vat": { "type": "number" }
+    },
+    "additionalProperties": false
+};
+
+export const defaultResponseFormat: any = {
     "type": "json_schema",
     "json_schema": {
         "name": "invoice_info",
-        "schema": {
-            "type": "object",
-            "properties": {
-                "supplier": {
-                    "type": "object",
-                    "properties": {
-                        "name": { "type": "string" },
-                        "address": { "type": "string" },
-                        "postal_code": { "type": "string" },
-                        "city": { "type": "string" },
-                        "country": { "type": "string" },
-                        "vat_number": { "type": "string" },
-                        "siret": { "type": "string" },
-                        "siren": { "type": "string" },
-                        "email": { "type": "string" },
-                        "iban": { "type": "string" }
-                    },
-                    "required": ["name", "address", "postal_code", "city", "country", "VAT_number", "email"]
-                },
-                "order_number": { "type": "string" },
-                "invoice_number": { "type": "string" },
-                "delivery_number": { "type": "string" },
-                "quotation_number": { "type": "string" },
-                "document_date": { "type": "string", "format": "date" },
-                "document_due_date": { "type": "string", "format": "date" },
-                "line_items": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "description": { "type": "string" },
-                            "quantity": { "type": ["integer", "number"] },
-                            "unit_price": { "type": "number" },
-                            "total_price": { "type": "number" }
-                        },
-                        "required": ["description", "quantity", "unit_price", "total_price"]
-                    }
-                },
-                "currency": { "type": "string" },
-                "vat_rate": { "type": "number" },
-                "total_ht": { "type": "number" },
-                "total_ttc": { "type": "number" },
-                "total_vat": { "type": "number" }
-            }
-        }
+        "schema": defaultInvoiceSchema
     }
 };
 
@@ -101,79 +107,10 @@ export const defaultJsonContent: any = {
     },
     "mistral_ocr": {
         "document": {
-            "document_url": "##FILE_NAME##",
+            "document_url": "##ENCODED_FILECONTENT##",
             "type": "document_url"
         },
-        "document_annotation_format": {
-            "json_schema": {
-                "name": "invoice_info",
-                "schema": {
-                    "properties": {
-                        "currency": { "type": "string" },
-                        "delivery_number": { "type": "string" },
-                        "document_date": { "format": "date", "type": "string" },
-                        "document_due_date": { "format": "date", "type": "string" },
-                        "invoice_number": { "type": "string" },
-                        "line_items": {
-                            "items": {
-                                "properties": {
-                                    "description": { "type": "string" },
-                                    "quantity": {
-                                        "type": [
-                                            "integer",
-                                            "number"
-                                        ]
-                                    },
-                                    "reference": { "type": "string" },
-                                    "total_price": { "type": "number" },
-                                    "unit_price": { "type": "number" }
-                                },
-                                "required": [
-                                    "description",
-                                    "quantity",
-                                    "unit_price",
-                                    "total_price"
-                                ],
-                                "type": "object"
-                            },
-                            "type": "array"
-                        },
-                        "order_number": { "type": "string" },
-                        "quotation_number": { "type": "string" },
-                        "supplier": {
-                            "properties": {
-                                "address_1": { "type": "string" },
-                                "city": { "type": "string" },
-                                "country": { "type": "string" },
-                                "email": { "type": "string" },
-                                "iban": { "type": "string" },
-                                "name": { "type": "string" },
-                                "postal_code": { "type": "string" },
-                                "vat_number": { "type": "string" },
-                                "siret": { "type": "string" },
-                                "siren": { "type": "string" },
-                            },
-                            "required": [
-                                "name",
-                                "address",
-                                "postal_code",
-                                "city",
-                                "country",
-                                "vat_number",
-                                "email"
-                            ],
-                            "type": "object"
-                        },
-                        "total_ht": { "type": "number" },
-                        "total_ttc": { "type": "number" },
-                        "total_vat": { "type": "number" },
-                        "vat_rate": { "type": "number" }
-                    },
-                    "type": "object"
-                }
-            },
-            "type": "json_schema"
-        },
+        "document_annotation_format": defaultResponseFormat,
         "model": "mistral-ocr-2512"
     },
     "copilot": {
@@ -187,120 +124,24 @@ export const defaultJsonContent: any = {
         "contents": [
             {
                 "parts": [
-                    {
-                        "text": defaultPromptText
-                    },
-                    {
-                        "text": "##OCR_CONTENT##"
-                    }
+                    { "text": defaultPromptText },
+                    { "text": "##OCR_CONTENT##" }
                 ]
             }
         ],
         "generationConfig": {
             "response_mime_type": "application/json",
-            "response_schema": {
-                "type": "object",
-                "properties": {
-                    "order_number": { "type": "string" },
-                    "invoice_number": { "type": "string" },
-                    "delivery_number": { "type": "string" },
-                    "quotation_number": { "type": "string" },
-                    "document_date": { "type": "string", "format": "date" },
-                    "document_due_date": { "type": "string", "format": "date" },
-                    "line_items": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "description": { "type": "string" },
-                                "quantity": { "type": "number" },
-                                "unit_price": { "type": "number" },
-                                "total_price": { "type": "number" }
-                            },
-                            "required": ["description", "quantity", "unit_price", "total_price"],
-                        }
-                    },
-                    "vat_rate": { "type": "number" },
-                    "total_ht": { "type": "number" },
-                    "total_ttc": { "type": "number" },
-                    "total_vat": { "type": "number" },
-                    "currency": { "type": "string" },
-                    "supplier": {
-                        "type": "object",
-                        "properties": {
-                            "name": { "type": "string" },
-                            "address": { "type": "string" },
-                            "postal_code": { "type": "string" },
-                            "city": { "type": "string" },
-                            "country": { "type": "string" },
-                            "vat_number": { "type": "string" },
-                            "siret": { "type": "string" },
-                            "siren": { "type": "string" },
-                            "email": { "type": "string" },
-                            "iban": { "type": "string" }
-                        },
-                        "required": ["name", "address", "postal_code", "city", "country", "vat_number", "email"]
-                    }
-                },
-            }
+            "response_json_schema": defaultInvoiceSchema
         }
     },
     "claude": {
         "model": "claude-opus-5-5",
         "max_tokens": 16000,
         "output_config": {
-            "effort": "low",
+            "effort": "medium",
             "format": {
                 "type": "json_schema",
-                "schema": {
-                    "type": "object",
-                    "properties": {
-                        "order_number": { "type": "string" },
-                        "invoice_number": { "type": "string" },
-                        "delivery_number": { "type": "string" },
-                        "quotation_number": { "type": "string" },
-                        "document_date": { "type": "string", "format": "date" },
-                        "document_due_date": { "type": "string", "format": "date" },
-                        "line_items": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "description": { "type": "string" },
-                                    "quantity": { "type": "number" },
-                                    "reference": { "type": "string" },
-                                    "unit_price": { "type": "number" },
-                                    "total_price": { "type": "number" }
-                                },
-                                "required": ["description", "quantity", "reference", "unit_price", "total_price"],
-                                "additionalProperties": false
-                            }
-                        },
-                        "vat_rate": { "type": "number" },
-                        "total_ht": { "type": "number" },
-                        "total_ttc": { "type": "number" },
-                        "total_vat": { "type": "number" },
-                        "currency": { "type": "string" },
-                        "supplier": {
-                            "type": "object",
-                            "properties": {
-                                "name": { "type": "string" },
-                                "address_1": { "type": "string" },
-                                "postal_code": { "type": "string" },
-                                "city": { "type": "string" },
-                                "country": { "type": "string" },
-                                "vat_number": { "type": "string" },
-                                "siret": { "type": "string" },
-                                "siren": { "type": "string" },
-                                "email": { "type": "string" },
-                                "iban": { "type": "string" }
-                            },
-                            "required": ["name", "address_1", "postal_code", "city", "country", "vat_number", "email"],
-                            "additionalProperties": false
-                        }
-                    },
-                    "additionalProperties": false
-                }
+                "schema": defaultInvoiceSchema
             }
         },
         "messages": [
@@ -312,36 +153,48 @@ export const defaultJsonContent: any = {
                         "source": {
                             "type": "base64",
                             "media_type": "application/pdf",
-                            "data": "##FILE_NAME##"
+                            "data": "##ENCODED_FILECONTENT##"
                         }
                     },
-                    { "type": "text", "text": defaultPromptText }
+                    {
+                        "type": "text",
+                        "text": defaultPromptText
+                    }
                 ]
             }
         ]
     },
     "serenia": {
         "model": "deliberations",
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "document",
-                        "source": {
-                            "type": "base64",
-                            "media_type": "application/pdf",
-                            "data": "##FILE_NAME##"
-                        }
+        "file": {
+            "type": "base64",
+            "media_type": "application/pdf",
+            "data": "##ENCODED_FILECONTENT##"
+        },
+        "response_format": {
+            "type": "json_schema",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "custom_1": {
+                        "type": "string",
+                        "description": "Deliberation number"
                     },
-                    {
-                        "type": "text",
-                        "text": "Extract deliberation date, deliberation number, entity name and object. " +
-                                "Entity name is based on the image on the top left in the first page " +
-                                "Object could be in first or second page"
+                    "document_date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Deliberation date"
+                    },
+                    "custom_3": {
+                        "type": "string",
+                        "description": "Deliberation object"
+                    },
+                    "custom_4": {
+                        "type": "string",
+                        "description": "Deliberation entity"
                     }
-                ]
+                }
             }
-        ]
+        }
     }
 };
