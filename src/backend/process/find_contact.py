@@ -40,59 +40,48 @@ MAPPING = {
 
 
 def parse_output(output: str):
-    final_dict = {}
+    """
+    Return every value found for each known key: {'PHONE': ['01...', '06...']}
+    """
+    values = {}
     key = None
-    # Keep the fine-tuned model's tags, including repeated phone numbers.
     for part in re.split(r"(<[^<>]*>)", output):
         if part.startswith('<') and part.endswith('>'):
-            if part == '<SEP>':
-                if key != 'PHONE':
-                    key = None
-                continue
-            key = part[3:-1].upper() if part.startswith('<K_') else None
-            if key not in MAPPING:
-                key = None
+            tag = part[1:-1].upper()
+            # After a <SEP>, the text still belongs to the previous key
+            if tag != 'SEP':
+                key = tag[2:] if tag.startswith('K_') and tag[2:] in MAPPING else None
             continue
 
-        value = part.replace('\n', '').replace('[', '').replace(']', '').strip()
-        if not key or not value:
-            continue
-        if key == 'PHONE' and key in final_dict:
-            previous = final_dict[key]
-            if not isinstance(previous, list):
-                previous = [previous]
-            if value not in previous:
-                previous.append(value)
-            final_dict[key] = previous
-        else:
-            final_dict[key] = value
-    return final_dict
+        value = re.sub(r"[\n\[\]]", "", part).strip()
+        if key and value and value not in values.setdefault(key, []):
+            values[key].append(value)
+    return values
 
 
 def normalize_contact(ai_contact):
     found_contact = {}
-    for key, value in (ai_contact or {}).items():
-        if key not in MAPPING or not value:
-            continue
+    for key, items in (ai_contact or {}).items():
         if key == 'PHONE':
-            # The legacy supplier table stores one phone number (VARCHAR(20)).
-            numbers = value if isinstance(value, list) else [value]
-            value = next((number.strip() for number in numbers
-                          if isinstance(number, str) and 0 < len(number.strip()) <= 20
-                          and any(char.isdigit() for char in number)), '')
-        if not isinstance(value, str) or not value.strip():
-            continue
-        value = value.strip()[:254]
+            # The supplier table stores one phone number (VARCHAR(20))
+            value = next((item for item in items
+                          if len(item) <= 20 and any(char.isdigit() for char in item)), '')
+        elif key == 'ADD_ADDRESS':
+            value = ', '.join(items).title()
+        else:
+            value = items[0]
+
         if key in ('LASTNAME', 'COMPANY', 'CITY', 'STREET'):
             value = value.upper()
         elif key == 'FIRSTNAME':
-            value = value.capitalize()
+            value = value.title()
         elif key == 'EMAIL':
             value = value.lower()
         elif key == 'POSTAL_CODE' and len(value) != 5:
             value = ''
-        # Match the SQL limits after case conversion as well.
-        found_contact[MAPPING[key]] = value[:50 if key == 'CITY' else 254]
+
+        if value:
+            found_contact[MAPPING[key]] = value[:50 if key == 'CITY' else 254]
     return found_contact
 
 
@@ -283,7 +272,7 @@ class FindContact:
         return {}
 
     def run(self):
-        if not current_app.config['CONTACT_MODEL']:
+        if not current_app.config.get('CONTACT_MODEL'):
             self.log.info('No contact model configured, skipping contact search/creation')
             return None
 
@@ -316,8 +305,7 @@ class FindContact:
 
             address_data = {
                 'address1': address[:255],
-                'address2': found_contact['additional_address'].title()[:255] if 'additional_address' in found_contact
-                            else '',
+                'address2': found_contact['additional_address'] if 'additional_address' in found_contact else '',
                 'city': found_contact['city'] if 'city' in found_contact else '',
                 'postal_code': found_contact['postal_code'] if 'postal_code' in found_contact else ''
             }
@@ -341,7 +329,7 @@ class FindContact:
                 'phone': found_contact['phone'] if 'phone' in found_contact else '',
                 'name': found_contact['company'] if 'company' in found_contact else '',
                 'lastname': found_contact['lastname'].upper() if 'lastname' in found_contact else '',
-                'firstname': found_contact['firstname'].capitalize() if 'firstname' in found_contact else '',
+                'firstname': found_contact['firstname'] if 'firstname' in found_contact else '',
             }
             found_contact = dict(list(found_contact.items()) + list(address_data.items()))
             contact, status = accounts.create_supplier(found_contact, True)
