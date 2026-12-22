@@ -18,8 +18,8 @@
 
 import os
 import re
-import json
 import subprocess
+import tempfile
 from flask import current_app
 
 from ..controllers import accounts
@@ -39,54 +39,63 @@ MAPPING = {
     'FIRSTNAME': 'firstname'
 }
 
+
 def parse_output(output: str):
-    final_dict = {}
-    key_dict = ""
-    sep_bool = True
-    i = 0
-    length = len(output)
-    while i < length:
-        if output[i] == "<":
-            if output.startswith("<SEP>", i):
-                i += 5
-                sep_bool = True
-                continue
-            else:
-                sep_bool = False
-                i += 1
-                key_dict = ""
-                while i < length and output[i] != ">":
-                    key_dict += output[i]
-                    i += 1
-        elif output[i] == ">":
-            i += 1
-            value_dict = ""
-            while i < length and output[i] != "<":
-                c = output[i]
-                if c not in "\n[]":
-                    value_dict += c
-                i += 1
-            key_name = key_dict[2:].upper()
-            if not sep_bool:
-                final_dict[key_name] = value_dict
-            elif key_dict == "K_PHONE":
-                cur = final_dict.get(key_name, [])
-                if not isinstance(cur, list):
-                    cur = [cur]
-                cur.append(value_dict)
-                final_dict[key_name] = cur
+    """
+    Return every value found for each known key: {'PHONE': ['01...', '06...']}
+    """
+    values = {}
+    key = None
+    for part in re.split(r"(<[^<>]*>)", output):
+        if part.startswith('<') and part.endswith('>'):
+            tag = part[1:-1].upper()
+            # After a <SEP>, the text still belongs to the previous key
+            if tag != 'SEP':
+                key = tag[2:] if tag.startswith('K_') and tag[2:] in MAPPING else None
+            continue
+
+        value = re.sub(r"[\n\[\]]", "", part).strip()
+        if key and value and value not in values.setdefault(key, []):
+            values[key].append(value)
+    return values
+
+
+def normalize_contact(ai_contact):
+    found_contact = {}
+    for key, items in (ai_contact or {}).items():
+        if key == 'PHONE':
+            # The supplier table stores one phone number (VARCHAR(20))
+            value = next((item for item in items
+                          if len(item) <= 20 and any(char.isdigit() for char in item)), '')
+        elif key == 'ADD_ADDRESS':
+            value = ', '.join(items).title()
         else:
-            i += 1
-    return final_dict
+            value = items[0]
+
+        if key in ('LASTNAME', 'COMPANY', 'CITY', 'STREET'):
+            value = value.upper()
+        elif key == 'FIRSTNAME':
+            value = value.title()
+        elif key == 'EMAIL':
+            value = value.lower()
+        elif key == 'POSTAL_CODE' and len(value) != 5:
+            value = ''
+
+        if value:
+            found_contact[MAPPING[key]] = value[:50 if key == 'CITY' else 254]
+    return found_contact
 
 
 def get_glibc_version():
-    result = subprocess.run(
-        ["ldd", "--version"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["ldd", "--version"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return 0, 0
     out = (result.stdout + result.stderr).lower()
     m = re.search(r"glibc\s+(\d+)\.(\d+)", out) or re.search(r"(\d+)\.(\d+)", out)
     if m:
@@ -101,7 +110,7 @@ def has_cpu_flags():
     try:
         with open("/proc/cpuinfo", "r") as f:
             data = f.read().lower()
-    except FileNotFoundError:
+    except OSError:
         return False
 
     if "avx2" in data and "fma" in data:
@@ -110,22 +119,37 @@ def has_cpu_flags():
 
 
 def run_inference(img_path, log):
-    # Check all sub-folders for .gguf files
-    out = ""
+    model_path = current_app.config.get('CONTACT_MODEL')
+    if not model_path or img_path is None:
+        return {}
+
+    # The legacy caller may still provide a PIL image instead of a file path.
+    if not isinstance(img_path, (str, os.PathLike)):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            image_path = os.path.join(temp_dir, "contact.png")
+            img_path.convert("RGB").save(image_path)
+            return run_inference(image_path, log)
+
+    img_path = os.path.abspath(img_path)
+    if not os.path.isfile(img_path):
+        log.info('Contact inference skipped: image file not found')
+        return {}
+
+    # A usable GGUF backend needs all three files in the same directory.
+    required_files = {
+        'llama-mtmd-cli',
+        'Qwen3-VL-2B-Instruct-FT-Q4_K_M.gguf',
+        'mmproj-Qwen3-VL-2B-Instruct-FT-f16.gguf'
+    }
     workdir = None
-    for root, _, files in os.walk(current_app.config['CONTACT_MODEL']):
-        for filename in files:
-            if filename.lower().endswith(".gguf"):
-                workdir = root
-                break
-        if workdir is not None:
+    for root, _, files in os.walk(model_path):
+        if required_files.issubset(files) and os.access(os.path.join(root, 'llama-mtmd-cli'), os.X_OK):
+            workdir = os.path.abspath(root)
             break
 
     # Select the binary based on the glibc version and CPU flags
     if workdir is not None and has_cpu_flags() and get_glibc_version() >= (2, 39):
-        num_threads = os.cpu_count() - 1
-        if num_threads <= 0:
-            num_threads = 1
+        num_threads = max(1, (os.cpu_count() or 1) - 1)
 
         cmd = [
             f"{workdir}/llama-mtmd-cli",
@@ -139,40 +163,44 @@ def run_inference(img_path, log):
             "-p", "Extract sender's data in a python dictionary"
         ]
 
-        result = subprocess.run(
-            cmd,
-            text=True,
-            cwd=workdir,
-            capture_output=True
-        )
+        try:
+            result = subprocess.run(
+                cmd,
+                text=True,
+                cwd=workdir,
+                capture_output=True
+            )
+            if result.returncode == 0:
+                return parse_output(result.stdout.replace("\n", "").replace('"', ''))
+            log.info(f'GGUF contact inference failed (exit code {result.returncode}); using Transformers')
+        except OSError as error:
+            log.info(f'Unable to launch GGUF contact inference: {error}; using Transformers')
 
-        out = result.stdout.replace("\n", "").replace("\"", "")
-    else:  # Qwen3
+    # Qwen3 Transformers fallback, including Debian 12.
+    try:
         import torch
         from transformers import Qwen3VLForConditionalGeneration, AutoProcessor
 
         configurations = get_context_var('configurations', 10)
         dtype_str = configurations.get('informalContactDtype', 'bfloat16')
-
         dtype_map = {
             "float32": torch.float32,
             "bfloat16": torch.bfloat16,
         }
-        try:
-            dtype = dtype_map[dtype_str]
-        except KeyError:
+        if dtype_str not in dtype_map:
             log.error(f"Unsupported dtype: {dtype_str}")
-            return None
+            return {}
+        dtype = dtype_map[dtype_str]
 
         model = Qwen3VLForConditionalGeneration.from_pretrained(
-            current_app.config['CONTACT_MODEL'],
+            model_path,
             device_map="auto",
             dtype=dtype
         )
         model.eval()
 
         processor = AutoProcessor.from_pretrained(
-            current_app.config['CONTACT_MODEL'],
+            model_path,
             min_pixels=256 * 32 * 32,
             max_pixels=1024 * 32 * 32
         )
@@ -209,12 +237,11 @@ def run_inference(img_path, log):
                 skip_special_tokens=False,
                 clean_up_tokenization_spaces=False
             )
-            out = generated_texts[0]
+            return parse_output(generated_texts[0]) if generated_texts else {}
 
-    data = parse_output(out)
-    if data and isinstance(data, str):
-        data = json.loads(data)
-    return data
+    except Exception as error:
+        log.error(f'Qwen3 contact inference failed: {error}')
+        return {}
 
 
 class FindContact:
@@ -245,33 +272,21 @@ class FindContact:
                 })
 
                 if customer:
-                    if (existing_supplier[0]['siret'] == customer[0]['siret']
-                            or existing_supplier[0]['siren'] == customer[0]['siren']
-                            or existing_supplier[0]['vat_number'] == customer[0]['vat_number']):
-                        return {}
+                    for key in ('siret', 'siren', 'vat_number'):
+                        supplier_value = existing_supplier[0].get(key)
+                        customer_value = customer[0].get(key)
+                        if supplier_value and customer_value and supplier_value == customer_value:
+                            return {}
             return existing_supplier[0]
         return {}
 
     def run(self):
-        if not current_app.config['CONTACT_MODEL']:
+        if not current_app.config.get('CONTACT_MODEL'):
             self.log.info('No contact model configured, skipping contact search/creation')
             return None
 
-        found_contact = {}
         ai_contact = run_inference(self.image, self.log)
-        for key in ai_contact:
-            if ai_contact[key] and key in MAPPING.keys():
-                found_contact[MAPPING[key]] = ai_contact[key][:254]
-                if key in ('LASTNAME', 'COMPANY', 'CITY'):
-                    found_contact[MAPPING[key]] = found_contact[MAPPING[key]].upper()
-                elif key == 'FIRSTNAME':
-                    found_contact[MAPPING[key]] = found_contact[MAPPING[key]].capitalize()
-                elif key == 'EMAIL':
-                    found_contact[MAPPING[key]] = found_contact[MAPPING[key]].lower()
-                elif key == 'POSTAL_CODE' and len(found_contact[MAPPING[key]]) != 5:
-                    found_contact[MAPPING[key]] = ''
-                elif key == 'STREET':
-                    found_contact[MAPPING[key]] = found_contact[MAPPING[key]].upper()
+        found_contact = normalize_contact(ai_contact)
 
         if 'email' in found_contact:
             contact = self.search_contact('email', found_contact['email'])
@@ -298,17 +313,16 @@ class FindContact:
                 address = found_contact['address']
 
             address_data = {
-                'address1': address,
-                'address2': found_contact['additional_address'].title() if 'additional_address' in found_contact
-                            else '',
+                'address1': address[:255],
+                'address2': found_contact['additional_address'] if 'additional_address' in found_contact else '',
                 'city': found_contact['city'] if 'city' in found_contact else '',
                 'postal_code': found_contact['postal_code'] if 'postal_code' in found_contact else ''
             }
-            address = accounts.create_address(address_data)
-
-            address_id = None
-            if address:
-                address_id = address[0]['id']
+            address, status = accounts.create_address(address_data)
+            if status != 200 or not address.get('id'):
+                self.log.error('Unable to create contact address')
+                return None
+            address_id = address['id']
 
             found_contact = {
                 'bic': None,
@@ -324,14 +338,14 @@ class FindContact:
                 'phone': found_contact['phone'] if 'phone' in found_contact else '',
                 'name': found_contact['company'] if 'company' in found_contact else '',
                 'lastname': found_contact['lastname'].upper() if 'lastname' in found_contact else '',
-                'firstname': found_contact['firstname'].capitalize() if 'firstname' in found_contact else '',
+                'firstname': found_contact['firstname'] if 'firstname' in found_contact else '',
             }
             found_contact = dict(list(found_contact.items()) + list(address_data.items()))
-            contact = accounts.create_supplier(found_contact, True)
-            if contact:
+            contact, status = accounts.create_supplier(found_contact, True)
+            if status == 200 and contact.get('id'):
                 contact_name = found_contact['name'] if found_contact['name'] else found_contact['lastname']
                 self.log.info(f'Third-party account created with AI : {contact_name}')
-                contact = contact[0]
                 found_contact['supplier_id'] = contact['id']
                 return ['', {}, found_contact, '']
+            self.log.error('Unable to create contact supplier')
         return None
