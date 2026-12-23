@@ -1,4 +1,4 @@
-import {Component, OnInit, SecurityContext} from '@angular/core';
+import {Component, OnInit, SecurityContext, ChangeDetectionStrategy} from '@angular/core';
 import { DomSanitizer } from "@angular/platform-browser";
 import { FormControl, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
@@ -14,6 +14,7 @@ import { of } from "rxjs";
     selector: 'app-forgot-password',
     templateUrl: './forgot-password.component.html',
     styleUrls: ['./forgot-password.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ForgotPasswordComponent implements OnInit {

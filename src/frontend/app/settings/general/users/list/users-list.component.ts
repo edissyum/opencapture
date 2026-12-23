@@ -16,7 +16,7 @@
  @dev : Nathan Cheval <nathan.cheval@outlook.fr>
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Router } from "@angular/router";
 import { UserService } from "../../../../../services/user.service";
@@ -42,6 +42,7 @@ import {ImportDialogComponent} from "../../../../../services/import-dialog/impor
     providers: [
         { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'fill' } }
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

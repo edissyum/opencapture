@@ -15,7 +15,7 @@
 
  @dev : Tristan Coulange <tristan.coulange@free.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from "@angular/router";
@@ -36,6 +36,7 @@ import { FileValidators } from "ngx-file-drag-drop";
 @Component({
     selector: 'app-list-ai-splitter',
     templateUrl: './list-ai-models.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

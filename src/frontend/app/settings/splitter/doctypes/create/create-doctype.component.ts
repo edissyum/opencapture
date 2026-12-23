@@ -15,7 +15,7 @@
 
  @dev : Oussama Brich <oussama.brich@edissyum.com> */
 
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { UserService } from "../../../../../services/user.service";
 import { _, TranslateService } from "@ngx-translate/core";
@@ -33,6 +33,7 @@ import { DocumentTypeFactoryComponent } from "../../../../splitter/document-type
 @Component({
     selector: 'app-create-doc-type',
     templateUrl: './create-doctype.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CreateDoctypeComponent implements OnInit {

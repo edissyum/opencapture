@@ -18,7 +18,7 @@ along with Open-Capture. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>
 import { of } from "rxjs";
 import { environment } from  "../../../env";
 import { FormControl } from "@angular/forms";
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { _, TranslateService } from "@ngx-translate/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { catchError, finalize, tap } from "rxjs/operators";
@@ -33,6 +33,7 @@ import { NotificationService } from "../../../../services/notifications/notifica
 @Component({
     selector: 'app-update',
     templateUrl: './update-customer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class UpdateCustomerComponent implements OnInit {

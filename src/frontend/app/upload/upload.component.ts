@@ -15,7 +15,7 @@ along with Open-Capture. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>
 
 @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from "@angular/forms";
 import { FileValidators } from "ngx-file-drag-drop";
 import { environment } from  "../env";
@@ -33,6 +33,7 @@ import { SessionStorageService } from "../../services/session-storage.service";
     templateUrl: './upload.component.html',
     styleUrls: ['./upload.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

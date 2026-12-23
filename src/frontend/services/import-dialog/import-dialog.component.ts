@@ -15,7 +15,7 @@
 
  @dev : Oussama Brich <oussama.brich@edissyum.com> */
 
-import { Component, Inject, ViewChild } from '@angular/core';
+import { Component, Inject, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from "@angular/material/dialog";
 import { FormControl } from "@angular/forms";
 import { FileValidators } from "ngx-file-drag-drop";
@@ -32,6 +32,7 @@ import { MatTable } from "@angular/material/table";
     selector: 'app-import-dialog',
     templateUrl: './import-dialog.component.html',
     styleUrls: ['./import-dialog.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ImportDialogComponent {

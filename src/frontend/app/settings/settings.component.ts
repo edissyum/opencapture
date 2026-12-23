@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from "@angular/router";
 import { UserService } from "../../services/user.service";
 import { SettingsService } from "../../services/settings.service";
@@ -24,6 +24,7 @@ import { PrivilegesService } from "../../services/privileges.service";
 @Component({
     selector: 'app-settings',
     templateUrl: "settings.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

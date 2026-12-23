@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { UserService } from "../../../services/user.service";
 import { SettingsService } from "../../../services/settings.service";
 import { PrivilegesService } from "../../../services/privileges.service";
@@ -23,6 +23,7 @@ import { PrivilegesService } from "../../../services/privileges.service";
 @Component({
     selector: 'app-error',
     templateUrl: './error-500.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class Error500Component {

@@ -7,7 +7,7 @@
     <mat-sidenav-container [hasBackdrop]="false" (click)="onScreenClick($event)" [class.pointer-events-none]="validateLoading" class="w-full absolute top-16 bottom-0">
         <mat-sidenav #sidenav mode="side" [opened]="true" class="w-1/5 border-r border-green-400">
             <div class="mt-1">
-                <h3 [ngSwitch]="currentTime" class="mt-4 w-full h-8 grid place-content-center">
+                <h3 class="mt-4 w-full h-8 grid place-content-center">
                     <div class="text-base text-gray-900">
                         {{ timeLabels[currentTime] | translate }} - {{ getStatusLabel(currentBatch.status) }}
                     </div>

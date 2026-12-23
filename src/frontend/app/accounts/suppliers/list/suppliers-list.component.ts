@@ -15,7 +15,7 @@ along with Open-Capture. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>
 
 @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Router } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
@@ -38,6 +38,7 @@ import {FormControl} from "@angular/forms";
     selector: 'suppliers-list',
     templateUrl: './suppliers-list.component.html',
     styleUrls: ['./suppliers-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SuppliersListComponent implements OnInit {

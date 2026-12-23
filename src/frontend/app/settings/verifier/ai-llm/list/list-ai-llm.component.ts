@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from "@angular/router";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { MatDialog } from "@angular/material/dialog";
@@ -36,6 +36,7 @@ import { ConfirmDialogComponent } from "../../../../../services/confirm-dialog/c
     selector: 'app-ai-llm-list',
     templateUrl: './list-ai-llm.component.html',
     styleUrl: './list-ai-llm.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AiLLMListComponent implements OnInit {

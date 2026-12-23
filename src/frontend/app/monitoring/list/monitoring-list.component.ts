@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { SettingsService } from "../../../services/settings.service";
 import { FormControl } from "@angular/forms";
 import { _, TranslateService } from "@ngx-translate/core";
@@ -34,6 +34,7 @@ import {MatDialog} from "@angular/material/dialog";
     selector: 'app-monitoring-list',
     templateUrl: './monitoring-list.component.html',
     styleUrls: ['./monitoring-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class MonitoringListComponent implements OnInit, OnDestroy {

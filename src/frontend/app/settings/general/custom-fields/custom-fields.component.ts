@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { environment } from  "../../../env";
@@ -37,6 +37,7 @@ import { remove } from "remove-accents";
     selector: 'app-custom-fields',
     templateUrl: './custom-fields.component.html',
     styleUrls: ['./custom-fields.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CustomFieldsComponent implements OnInit {

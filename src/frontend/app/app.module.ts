@@ -43,7 +43,7 @@ import { NgxFileDragDropComponent } from 'ngx-file-drag-drop';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 import { NgsgModule } from 'ng-sortgrid';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
-import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { PdfViewerComponent } from 'ng2-pdf-viewer';
 
 import { DocumentTypeFactoryComponent } from './splitter/document-type-factory/document-type-factory.component';
 import { DocumentTypeComponent } from './splitter/document-type/document-type.component';
@@ -231,7 +231,7 @@ import {MatSelectCountryModule} from "select-country-angular-20";
         ServicesModule,
         NgsgModule,
         NgxChartsModule,
-        PdfViewerModule,
+        PdfViewerComponent,
         CodeEditorModule.forRoot({
             baseUrl: 'monaco/'
         }),

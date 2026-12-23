@@ -15,7 +15,7 @@
 
  @dev : Oussama Brich <oussama.brich@edissyum.com> */
 
-import { OnInit, Component } from '@angular/core';
+import { OnInit, Component, ChangeDetectionStrategy } from '@angular/core';
 import { _, TranslateService } from "@ngx-translate/core";
 import { SettingsService } from "../../../../services/settings.service";
 
@@ -33,6 +33,7 @@ import { NotificationService } from "../../../../services/notifications/notifica
     selector: 'app-separator',
     templateUrl: './separator.component.html',
     styleUrls: ['./separator.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SeparatorComponent implements OnInit {

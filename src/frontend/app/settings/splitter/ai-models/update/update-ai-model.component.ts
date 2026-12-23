@@ -17,7 +17,7 @@
  @dev : Oussama Brich <oussama.brich@edissyum.com> */
 
 import { lastValueFrom, of } from "rxjs";
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { MatDialog } from "@angular/material/dialog";
 import { _, TranslateService } from "@ngx-translate/core";
@@ -35,6 +35,7 @@ import {DocumentTypeComponent} from "../../../../splitter/document-type/document
 @Component({
     selector: 'app-update-model',
     templateUrl: './update-ai-model.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

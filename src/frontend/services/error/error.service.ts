@@ -15,12 +15,13 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
     selector: 'app-hint-error',
     templateUrl: './error.service.html',
     styleUrls: ['./error.service.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

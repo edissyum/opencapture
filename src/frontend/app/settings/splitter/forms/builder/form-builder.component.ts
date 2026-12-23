@@ -17,7 +17,7 @@
 
 import { of } from "rxjs";
 import { HttpClient } from "@angular/common/http";
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from "@angular/material/dialog";
 import { _, TranslateService } from "@ngx-translate/core";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -37,6 +37,7 @@ import { NotificationService } from "../../../../../services/notifications/notif
     selector: 'form-builder',
     templateUrl: './form-builder.component.html',
     styleUrls: ['./form-builder.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SplitterFormBuilderComponent implements OnInit {

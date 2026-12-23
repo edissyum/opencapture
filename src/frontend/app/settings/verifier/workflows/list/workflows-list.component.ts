@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from "../../../../../services/settings.service";
 import { SessionStorageService } from "../../../../../services/session-storage.service";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
@@ -33,6 +33,7 @@ import { _, TranslateService } from "@ngx-translate/core";
     selector: 'app-workflow-list',
     templateUrl: './workflows-list.component.html',
     styleUrls: ['./workflows-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class WorkflowsListComponent implements OnInit {

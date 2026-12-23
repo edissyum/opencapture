@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormControl } from "@angular/forms";
@@ -34,6 +34,7 @@ import { of } from "rxjs";
     selector: 'form-builder',
     templateUrl: './form-builder.component.html',
     styleUrls: ['./form-builder.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FormBuilderComponent implements OnInit {

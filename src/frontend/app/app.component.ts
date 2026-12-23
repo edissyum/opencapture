@@ -25,11 +25,12 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { SessionStorageService } from "../services/session-storage.service";
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { NotificationService } from "../services/notifications/notifications.service";
-import {AfterContentChecked, ChangeDetectorRef, Component, OnInit, SecurityContext} from '@angular/core';
+import {AfterContentChecked, ChangeDetectorRef, Component, OnInit, SecurityContext, ChangeDetectionStrategy} from '@angular/core';
 
 @Component({
     selector: 'app',
     templateUrl: './app.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

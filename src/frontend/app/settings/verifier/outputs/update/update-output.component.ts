@@ -15,7 +15,7 @@ along with Open-Capture. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>
 
 @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit, PipeTransform, Pipe } from '@angular/core';
+import { Component, OnInit, PipeTransform, Pipe, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { UserService } from "../../../../../services/user.service";
 import { _, TranslateService } from "@ngx-translate/core";
@@ -55,6 +55,7 @@ export class HighlightPipe implements PipeTransform {
     selector: 'update-output',
     templateUrl: './update-output.component.html',
     styleUrls: ['./update-output.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class UpdateOutputComponent implements OnInit {

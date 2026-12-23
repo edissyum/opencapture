@@ -15,7 +15,7 @@
 
  @dev : Tristan Coulange <tristan.coulange@free.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { Router } from "@angular/router";
 import { FormControl, Validators } from "@angular/forms";
@@ -32,6 +32,7 @@ import { finalize } from "rxjs/operators";
 @Component({
     selector: 'app-create-model',
     templateUrl: './create-ai-model.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

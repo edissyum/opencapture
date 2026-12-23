@@ -138,10 +138,12 @@
                                                                 <mat-error>{{ getErrorMessage(field['id'], process) }}</mat-error>
                                                             }
                                                             <mat-autocomplete #autocomplete="matAutocomplete" [displayWith]="displayFn" (optionSelected)="isValidForm(process, false)">
-                                                                <mat-option *ngFor="let option of field.values | async" [value]="option" [id]="option['id']">
-                                                                    <span [innerHTML]="option['label'] | highlight: toHighlight"></span>
-                                                                    <span style="font-size: 12px;" class="text-green-400 ml-3">{{ option['extra'] }}</span>
-                                                                </mat-option>
+                                                                @for (option of $any(field.values | async); track option) {
+                                                                    <mat-option [value]="option" [id]="option['id']">
+                                                                        <span [innerHTML]="option['label'] | highlight: toHighlight"></span>
+                                                                        <span style="font-size: 12px;" class="text-green-400 ml-3">{{ option['extra'] }}</span>
+                                                                    </mat-option>
+                                                                }
                                                             </mat-autocomplete>
                                                         </mat-form-field>
                                                     } @else if (field['type'] === 'select') {

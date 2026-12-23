@@ -15,7 +15,7 @@ along with Open-Capture. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>
 
 @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { FormControl, Validators } from "@angular/forms";
 import { Router } from "@angular/router";
@@ -34,6 +34,7 @@ import { LocaleService } from "../../../../services/locale.service";
 @Component({
     selector: 'app-create-supplier',
     templateUrl: './create-supplier.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CreateSupplierComponent implements OnInit {

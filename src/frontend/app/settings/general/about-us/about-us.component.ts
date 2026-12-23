@@ -18,7 +18,7 @@
 import { of } from "rxjs";
 import { Router } from "@angular/router";
 import { environment } from "../../../env";
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { catchError, finalize, tap } from "rxjs/operators";
 import { SettingsService } from "../../../../services/settings.service";
@@ -28,6 +28,7 @@ import { NotificationService } from "../../../../services/notifications/notifica
 @Component({
     selector: 'app-about-us',
     templateUrl: './about-us.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

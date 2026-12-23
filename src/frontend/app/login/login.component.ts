@@ -25,7 +25,7 @@ import { AuthService } from "../../services/auth.service";
 import { UserService } from "../../services/user.service";
 import { catchError, finalize, tap } from "rxjs/operators";
 import { LocaleService } from "../../services/locale.service";
-import { Component, OnInit, SecurityContext } from '@angular/core';
+import { Component, OnInit, SecurityContext, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
 import { SessionStorageService } from "../../services/session-storage.service";
 import { NotificationService } from "../../services/notifications/notifications.service";
@@ -33,6 +33,7 @@ import { NotificationService } from "../../services/notifications/notifications.
 @Component({
     selector: 'app-login',
     templateUrl: './login.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class LoginComponent implements OnInit {

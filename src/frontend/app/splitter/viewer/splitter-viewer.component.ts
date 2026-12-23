@@ -34,7 +34,7 @@ import { DomSanitizer } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { MatCheckboxChange } from "@angular/material/checkbox";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { Component, HostListener, OnDestroy, OnInit, SecurityContext, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, SecurityContext, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from "@angular/cdk/drag-drop";
 import { catchError, debounceTime, delay, filter, finalize, map, takeUntil, tap } from "rxjs/operators";
 
@@ -60,6 +60,7 @@ export interface Field {
     selector: 'app-viewer',
     templateUrl: './splitter-viewer.component.html',
     styleUrls: ['./splitter-viewer.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SplitterViewerComponent implements OnInit, OnDestroy {

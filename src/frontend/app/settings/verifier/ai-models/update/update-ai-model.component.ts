@@ -15,7 +15,7 @@
 
  @dev : Tristan Coulange <tristan.coulange@free.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { FormControl, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -32,6 +32,7 @@ import { lastValueFrom, of } from "rxjs";
 @Component({
     selector: 'app-update-model',
     templateUrl: './update-ai-model.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

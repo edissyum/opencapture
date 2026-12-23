@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl} from "@angular/forms";
 import { TranslateService } from "@ngx-translate/core";
 import { Router } from "@angular/router";
@@ -32,6 +32,7 @@ import { of } from "rxjs";
 @Component({
     selector: 'app-ai-llm-create',
     templateUrl: './create-ai-llm.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CreateAiLLMComponent {

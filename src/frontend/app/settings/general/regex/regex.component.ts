@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from "@angular/router";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { AuthService } from "../../../../services/auth.service";
@@ -33,6 +33,7 @@ import { Sort } from "@angular/material/sort";
     selector: 'app-regex',
     templateUrl: './regex.component.html',
     styleUrls: ['./regex.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RegexComponent implements OnInit {

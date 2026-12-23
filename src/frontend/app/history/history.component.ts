@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from "../../services/settings.service";
 import { _, TranslateService } from "@ngx-translate/core";
 import { FormControl } from "@angular/forms";
@@ -35,6 +35,7 @@ import moment from "moment";
     templateUrl: './history.component.html',
     styleUrls: ['./history.component.scss'],
     providers: [DatePipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class HistoryComponent implements OnInit {

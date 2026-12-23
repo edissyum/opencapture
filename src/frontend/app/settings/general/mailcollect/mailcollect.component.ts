@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from "../../../../services/settings.service";
 import { Router } from "@angular/router";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
@@ -34,6 +34,7 @@ import { ConfirmDialogComponent } from "../../../../services/confirm-dialog/conf
     selector: 'app-mailcollect',
     templateUrl: './mailcollect.component.html',
     styleUrls: ['./mailcollect.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

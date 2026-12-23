@@ -20,7 +20,7 @@ import { Router } from "@angular/router";
 import { environment } from "../../../env";
 import { FormControl } from "@angular/forms";
 import { catchError, tap } from "rxjs/operators";
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { _, TranslateService } from "@ngx-translate/core";
 import { UserService } from "../../../../services/user.service";
@@ -32,6 +32,7 @@ import { NotificationService } from "../../../../services/notifications/notifica
 @Component({
     selector: 'app-status-update-splitter',
     templateUrl: './update-status.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SplitterUpdateStatusComponent implements OnInit {

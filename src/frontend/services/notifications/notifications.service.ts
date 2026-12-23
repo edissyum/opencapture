@@ -19,12 +19,13 @@ import { Router } from '@angular/router';
 import {  ToastrService } from "ngx-toastr";
 import { environment } from  "../../app/env";
 import { TranslateService } from '@ngx-translate/core';
-import { Injectable, Component, Inject } from '@angular/core';
+import { Injectable, Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_SNACK_BAR_DATA } from '@angular/material/snack-bar';
 
 @Component({
     selector: 'custom-snackbar',
     templateUrl: 'notification.service.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

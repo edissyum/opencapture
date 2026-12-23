@@ -15,7 +15,7 @@
 
  @dev : Oussama BRICH <oussama.brich@edissyum.com> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from "@angular/router";
 import { UserService } from "../../../../services/user.service";
 import { _, TranslateService } from "@ngx-translate/core";
@@ -32,6 +32,7 @@ import { of } from "rxjs";
 @Component({
     selector: 'app-status-update',
     templateUrl: './update-status.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class VerifierStatusUpdateComponent implements OnInit {

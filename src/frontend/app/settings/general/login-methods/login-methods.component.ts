@@ -15,7 +15,7 @@
 
  @dev : Essaid MEGHELLET <essaid.meghellet@edissyum.com>*/
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from "@angular/router";
 import { HttpClient } from "@angular/common/http";
 import { UserService } from "../../../../services/user.service";
@@ -33,6 +33,7 @@ import { _, TranslateService } from "@ngx-translate/core";
     selector: 'app-login-methods',
     templateUrl: './login-methods.component.html',
     styleUrls: ['./login-methods.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class LoginMethodsComponent implements OnInit {

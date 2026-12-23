@@ -17,7 +17,7 @@
 
 import { of } from "rxjs";
 import { environment } from "../../../../env";
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { MatDialog } from "@angular/material/dialog";
 import { _, TranslateService } from "@ngx-translate/core";
@@ -39,6 +39,7 @@ import { NotificationService } from "../../../../../services/notifications/notif
                 displayDefaultIndicatorType: false
             }
         }],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

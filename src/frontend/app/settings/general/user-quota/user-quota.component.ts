@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { MatDialog } from "@angular/material/dialog";
@@ -34,6 +34,7 @@ import { of } from "rxjs";
     selector: 'app-user-quota',
     templateUrl: './user-quota.component.html',
     styleUrls: ['./user-quota.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class UserQuotaComponent implements OnInit {

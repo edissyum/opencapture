@@ -15,7 +15,7 @@
 
  @dev : Oussama Brich <oussama.brich@edissyum.com> */
 
-import { Component, EventEmitter, Injectable, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Injectable, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FlatTreeControl } from '@angular/cdk/tree';
 import { MatTreeFlatDataSource, MatTreeFlattener } from '@angular/material/tree';
 import { BehaviorSubject, of } from "rxjs";
@@ -204,6 +204,7 @@ export class TreeItemFlatNode {
     templateUrl: './document-type-factory.component.html',
     styleUrls: ['./document-type-factory.component.scss'],
     providers: [ChecklistDatabase],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DocumentTypeFactoryComponent implements OnInit {

@@ -15,7 +15,7 @@
 
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { environment } from "../../env";
 import { catchError, finalize, tap } from "rxjs/operators";
@@ -30,6 +30,7 @@ import moment from "moment";
     selector: 'app-monitoring-details',
     templateUrl: './monitoring-details.component.html',
     styleUrls: ['./monitoring-details.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

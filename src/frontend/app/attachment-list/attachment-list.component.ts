@@ -16,7 +16,7 @@
  @dev : Arthur Mondon <arthur.mondon@edissyum.com> */
 
 import { ConfirmDialogComponent } from "../../services/confirm-dialog/confirm-dialog.component";
-import { Component, Input, Output, EventEmitter, SecurityContext } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SecurityContext, ChangeDetectionStrategy } from '@angular/core';
 import { NotificationService} from "../../services/notifications/notifications.service";
 import { FileViewerComponent } from "../file-viewer/file-viewer.component";
 import { catchError, finalize, tap } from 'rxjs/operators';
@@ -32,6 +32,7 @@ import { of } from 'rxjs';
     selector: 'app-attachment-list',
     templateUrl: './attachment-list.component.html',
     styleUrls: ['./attachment-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

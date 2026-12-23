@@ -16,7 +16,7 @@ along with Open-Capture. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>
 @dev : Nathan Cheval <nathan.cheval@outlook.fr>
 @dev : Oussama Brich <oussama.brich@edissyum.com> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Router } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
@@ -36,6 +36,7 @@ import { Sort } from "@angular/material/sort";
 @Component({
     selector: 'app-splitter-output-list',
     templateUrl: './outputs-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SplitterOutputListComponent implements OnInit {

@@ -15,7 +15,7 @@
 
  @dev : Oussama Brich <oussama.brich@edissyum.com> */
 
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { UserService } from "../../../../../services/user.service";
 import { _, TranslateService } from "@ngx-translate/core";
@@ -36,6 +36,7 @@ import { MatDialog } from "@angular/material/dialog";
     selector: 'app-list-doc-type',
     templateUrl: './list-doctype.component.html',
     styleUrls: ['./list-doctype.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ListDoctypeComponent implements OnInit {

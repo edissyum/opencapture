@@ -16,7 +16,7 @@
  @dev : Nathan Cheval <nathan.cheval@outlook.fr>
  @dev : Oussama Brich <oussama.brich@edissyum.com>  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormBuilder, FormControl, Validators } from "@angular/forms";
@@ -35,6 +35,7 @@ import {PasswordVerificationService} from "../../../../../services/password-veri
     selector: 'app-update',
     templateUrl: './update-user.component.html',
     styleUrls: ['./update-user.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

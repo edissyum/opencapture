@@ -15,7 +15,7 @@ along with Open-Capture. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>
 
 @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from "@angular/router";
 import { UserService } from "../../../../../services/user.service";
 import { _, TranslateService } from "@ngx-translate/core";
@@ -35,6 +35,7 @@ import { MatDialog } from "@angular/material/dialog";
 @Component({
     selector: 'app-output-list',
     templateUrl: './outputs-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class OutputsListComponent implements OnInit {

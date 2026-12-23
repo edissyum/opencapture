@@ -1,12 +1,12 @@
 {
     "name": "opencapture",
-    "version": "3.6.4",
+    "version": "3.7.0",
     "license": "GPL-3.0",
     "author": "Edissyum Consulting <nathan.cheval@edissyum.com>",
     "description": "Open-Capture is the one and only 100% Open Source intelligent document capture solution",
     "engines": {
         "npm": ">= 11.3.0",
-        "node": ">= 24.0.0"
+        "node": ">= 24.15.0"
     },
     "scripts": {
         "check-update": "ncu",
@@ -19,11 +19,11 @@
     "private": true,
     "dependencies": {
         "@ngstack/code-editor": "^9.0.0",
-        "@swimlane/ngx-charts": "^23.1.0",
+        "@swimlane/ngx-charts": "^25.0.4",
         "@tinymce/tinymce-angular": "^9.1.2",
         "moment": "^2.31.0",
-        "ng-sortgrid": "^21.0.0",
-        "ng2-pdf-viewer": "^10.4.0",
+        "ng-sortgrid": "^22.0.0",
+        "ng2-pdf-viewer": "^11.1.0",
         "ngx-file-drag-drop": "^11.0.0",
         "ngx-mat-select-search": "^9.1.0",
         "ngx-toastr": "^20.0.5",
@@ -32,21 +32,21 @@
         "tinymce": "^8.12.0"
     },
     "devDependencies": {
-        "@angular-devkit/build-angular": "^20.3.16",
-        "@angular-devkit/build-webpack": "^0.2003.16",
-        "@angular/animations": "^20.3.16",
-        "@angular/cdk": "^20.2.14",
-        "@angular/cli": "^20.3.16",
-        "@angular/common": "^20.3.16",
-        "@angular/compiler": "^20.3.16",
-        "@angular/compiler-cli": "^20.3.16",
-        "@angular/core": "^20.3.16",
-        "@angular/forms": "^20.3.16",
-        "@angular/material": "^20.2.14",
-        "@angular/material-moment-adapter": "^20.2.14",
-        "@angular/platform-browser": "^20.3.16",
-        "@angular/platform-browser-dynamic": "^20.3.16",
-        "@angular/router": "^20.3.16",
+        "@angular-devkit/build-angular": "^22.3.2",
+        "@angular-devkit/build-webpack": "^0.2203.2",
+        "@angular/animations": "^22.3.4",
+        "@angular/cdk": "^22.3.4",
+        "@angular/cli": "^22.3.2",
+        "@angular/common": "^22.3.4",
+        "@angular/compiler": "^22.3.4",
+        "@angular/compiler-cli": "^22.3.4",
+        "@angular/core": "^22.3.4",
+        "@angular/forms": "^22.3.4",
+        "@angular/material": "^22.3.4",
+        "@angular/material-moment-adapter": "^22.3.4",
+        "@angular/platform-browser": "^22.3.4",
+        "@angular/platform-browser-dynamic": "^22.3.4",
+        "@angular/router": "^22.3.4",
         "@fortawesome/fontawesome-free": "^7.3.1",
         "@ngx-translate/core": "^17.0.0",
         "@ngx-translate/http-loader": "^17.0.0",
@@ -54,7 +54,7 @@
         "@types/d3-scale": "^4.0.9",
         "@types/d3-selection": "^3.0.14",
         "@types/d3-shape": "^3.2.0",
-        "@types/node": "^25.9.0",
+        "@types/node": "^26.6.12",
         "@vendure/ngx-translate-extract": "^10.3.2",
         "eslint": "^10.17.0",
         "jquery": "^3.7.1",
@@ -63,7 +63,7 @@
         "rxjs": "~7.8.2",
         "select-country-angular-20": "^20.2.0",
         "tailwindcss": "^4.3.5",
-        "typescript": "~5.9.3",
-        "zone.js": "~0.16.3"
+        "typescript": "~6.0.3",
+        "zone.js": "~0.16.4"
     }
 }

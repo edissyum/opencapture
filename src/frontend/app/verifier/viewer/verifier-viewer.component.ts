@@ -16,11 +16,12 @@
  @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
 import {
-    Component,
-    HostListener,
-    OnDestroy,
-    OnInit,
-    SecurityContext
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  SecurityContext,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from "@angular/router";
@@ -48,6 +49,7 @@ declare const $: any;
     templateUrl: './verifier-viewer.component.html',
     styleUrls: ['./verifier-viewer.component.scss'],
     providers: [DatePipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

@@ -19,7 +19,7 @@ import { of } from "rxjs";
 import { environment } from  "../env";
 import moment from "moment/moment";
 import { HttpClient } from "@angular/common/http";
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { _, TranslateService } from "@ngx-translate/core";
 import { AuthService } from "../../services/auth.service";
 import { catchError, finalize, tap } from "rxjs/operators";
@@ -30,6 +30,7 @@ import { NotificationService } from "../../services/notifications/notifications.
     selector: 'app-statistics',
     templateUrl: './statistics.component.html',
     styleUrls: ['./statistics.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

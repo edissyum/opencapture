@@ -388,13 +388,15 @@
                                                                    [readonly]="this.document.status === 'END'">
                                                             <mat-autocomplete #data="matAutocomplete">
                                                                 @if (field.autocomplete_values) {
-                                                                    <mat-option *ngFor="let option of field.autocomplete_values | async" [value]="option.data"
-                                                                                (onSelectionChange)="setAutocompleteDefaultValue($event)" [id]="option.res_id">
-                                                                        <span [innerHTML]="option.data | highlight: toHighlight"></span>
-                                                                        <span style="font-size: 12px;" class="text-green-400 ml-3">
-                                                                            {{ option.alt_identifier }}
-                                                                        </span>
-                                                                    </mat-option>
+                                                                    @for (option of $any(field.autocomplete_values | async); track option) {
+                                                                        <mat-option [value]="option.data"
+                                                                                    (onSelectionChange)="setAutocompleteDefaultValue($event)" [id]="option.res_id">
+                                                                            <span [innerHTML]="option.data | highlight: toHighlight"></span>
+                                                                            <span style="font-size: 12px;" class="text-green-400 ml-3">
+                                                                                {{ option.alt_identifier }}
+                                                                            </span>
+                                                                        </mat-option>
+                                                                    }
                                                                 } @else {
                                                                     <mat-option>
                                                                         <span [innerHTML]="'VERIFIER.no_autocomplete_data' | translate"></span>
@@ -435,11 +437,13 @@
                                                                     </span>
                                                                 }
                                                                 <mat-autocomplete #accounting="matAutocomplete">
-                                                                    <mat-option *ngFor="let option of field.values | async"
-                                                                                [value]="option.compte_lib"
-                                                                                [id]="option.compte_num">
-                                                                        <span [innerHTML]="option.compte_num + ' - ' + option['compte_lib'] | highlight: toHighlightAccounting"></span>
-                                                                    </mat-option>
+                                                                    @for (option of $any(field.values | async); track option) {
+                                                                        <mat-option
+                                                                                    [value]="option.compte_lib"
+                                                                                    [id]="option.compte_num">
+                                                                            <span [innerHTML]="option.compte_num + ' - ' + option['compte_lib'] | highlight: toHighlightAccounting"></span>
+                                                                        </mat-option>
+                                                                    }
                                                                 </mat-autocomplete>
                                                             </mat-form-field>
                                                         } @else if (field['id'].includes('custom_')) {
@@ -451,7 +455,7 @@
                                                                        [required]="field['required']" [formControl]="field['control']"
                                                                        [matAutocomplete]="custom" [readonly]="this.document.status === 'END'">
                                                                 <mat-autocomplete #custom="matAutocomplete" [displayWith]="displayFn" (optionSelected)="saveData($event.option.id, field['id'])">
-                                                                    @for (option of (field.values | async); track option['id']) {
+                                                                    @for (option of $any(field.values | async); track option['id']) {
                                                                         @if (checkConditional(field['id'], option)) {
                                                                             <mat-option [value]="option" [id]="option.id">
                                                                                 <span [innerHTML]="option.label | highlight: toHighlight"></span>

@@ -16,7 +16,7 @@
  @dev : Nathan Cheval <nathan.cheval@outlook.fr>
  @dev : Oussama Brich <oussama.brich@edissyum.com>  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormBuilder, FormControl, Validators } from "@angular/forms";
@@ -34,6 +34,7 @@ import { PasswordVerificationService } from "../../../../../services/password-ve
 @Component({
     selector: 'app-create-user',
     templateUrl: './create-user.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CreateUserComponent implements OnInit {

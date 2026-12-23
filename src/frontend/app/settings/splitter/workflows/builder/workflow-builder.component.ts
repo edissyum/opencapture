@@ -18,7 +18,7 @@
 
 import { of } from "rxjs";
 import { HttpClient } from "@angular/common/http";
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from "@angular/material/dialog";
 import { _, TranslateService } from "@ngx-translate/core";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -41,6 +41,7 @@ import { CodeEditorComponent } from "../../../../../services/code-editor/code-ed
             useValue: { displayDefaultIndicatorType: false }
         }
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class WorkflowBuilderSplitterComponent implements OnInit {

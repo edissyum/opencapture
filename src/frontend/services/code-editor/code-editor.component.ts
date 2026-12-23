@@ -17,7 +17,7 @@
 
 import { CodeModel } from "@ngstack/code-editor";
 import { _, TranslateService } from "@ngx-translate/core";
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from "@angular/material/dialog";
 import { environment } from "../../app/env";
 import { catchError, tap } from "rxjs/operators";
@@ -31,6 +31,7 @@ import { Router } from "@angular/router";
     selector: 'app-code-editor',
     templateUrl: './code-editor.component.html',
     styleUrls: ['./code-editor.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CodeEditorComponent implements OnInit {

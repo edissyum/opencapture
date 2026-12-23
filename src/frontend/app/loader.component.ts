@@ -15,11 +15,12 @@ along with Open-Capture. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>
 
 @dev : Nathan Cheval <nathan.cheval@outlook.fr> */
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
     selector: 'app-loader',
     templateUrl: './loader.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

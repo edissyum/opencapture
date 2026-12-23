@@ -184,10 +184,12 @@
                                                         </span>
                                                     }
                                                     <mat-autocomplete #autocomplete="matAutocomplete" [displayWith]="displayFn">
-                                                        <mat-option *ngFor="let option of field.filteredOptions | async" [value]="option">
-                                                            <span [innerHTML]="option.value | highlight: toHighlight"></span>
-                                                            <span style="font-size: 12px;" class="text-green-400 ml-3">{{ option.extra }}</span>
-                                                        </mat-option>
+                                                        @for (option of $any(field.filteredOptions | async); track option) {
+                                                            <mat-option [value]="option">
+                                                                <span [innerHTML]="option.value | highlight: toHighlight"></span>
+                                                                <span style="font-size: 12px;" class="text-green-400 ml-3">{{ option.extra }}</span>
+                                                            </mat-option>
+                                                        }
                                                     </mat-autocomplete>
                                                 </mat-form-field>
                                             }
