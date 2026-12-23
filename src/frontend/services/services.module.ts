@@ -20,7 +20,7 @@ import { CommonModule } from '@angular/common';
 import { LastUrlService } from './last-url.service';
 import { HintServiceComponent } from './hint/hint.service';
 import { ErrorServiceComponent } from './error/error.service';
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { AppMaterialModule } from '../app/app-material.module';
 import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
 import { CustomSnackbarComponent, NotificationService } from './notifications/notifications.service';
@@ -33,7 +33,7 @@ import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { NgxFileDragDropComponent } from 'ngx-file-drag-drop';
 
 @NgModule({
-    imports: [AppMaterialModule, CommonModule, TranslateModule, DragDropModule, CodeEditorModule, ReactiveFormsModule, NgxFileDragDropComponent, FormsModule],
+    imports: [AppMaterialModule, CommonModule, TranslatePipe, DragDropModule, CodeEditorModule, ReactiveFormsModule, NgxFileDragDropComponent, FormsModule],
     declarations: [CustomSnackbarComponent, ConfirmDialogComponent, CodeEditorComponent, ExportDialogComponent, ImportDialogComponent],
     exports: [],
     providers: [NotificationService, LastUrlService, HintServiceComponent, ErrorServiceComponent]

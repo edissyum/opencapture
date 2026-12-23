@@ -23,7 +23,7 @@ import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { provideTranslateService, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -246,7 +246,7 @@ import {MatSelectCountryModule} from "select-country-angular-20";
         DragDropModule,
         NgxMatSelectSearchModule,
         MatSelectCountryModule.forRoot('fr'),
-        TranslateModule,
+        TranslatePipe,
         OverlayModule,
         MatSelectCountryModule
     ],
