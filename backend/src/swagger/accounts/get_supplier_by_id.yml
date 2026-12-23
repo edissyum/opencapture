@@ -1,6 +1,4 @@
 summary: Retrieve third party by id
-security:
-    -   Bearer: [ ]
 parameters:
     -   name: supplier_id
         in: path

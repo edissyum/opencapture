@@ -28,7 +28,7 @@ from ..functions import rest_validator
 from ..controllers import auth, accounts, verifier, privileges
 
 bp = Blueprint('accounts', __name__, url_prefix='/ws/')
-swag = {"swag": True, "tags": ["Accounts"]}
+swag = {"swag": True, "tags": ["Accounts"], "security": [{"Basic": []}, {"Bearer": []}]}
 
 @bp.route('accounts/suppliers/list', methods=['GET'], **swag)
 @swag_from('../swagger/accounts/suppliers_list.yml')

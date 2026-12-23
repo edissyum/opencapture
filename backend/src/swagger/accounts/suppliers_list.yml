@@ -1,6 +1,4 @@
 summary: Retrieve third party accounts list
-security:
-    -   Bearer: [ ]
 parameters:
     -   $ref: '#/parameters/order'
     -   $ref: '#/parameters/filter'

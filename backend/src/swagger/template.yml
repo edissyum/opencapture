@@ -2,6 +2,9 @@ info:
     title: Open-Capture API
     version: 1.0.0
 securityDefinitions:
+    Basic:
+        type: basic
+        description: "Login / mot de passe d'un utilisateur de type webservice"
     Bearer:
         in: header
         type: apiKey
