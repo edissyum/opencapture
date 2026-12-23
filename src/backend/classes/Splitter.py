@@ -261,6 +261,13 @@ class Splitter:
             with open(clean_path, 'rb') as _f:
                 md5 = hashlib.md5( _f.read()).hexdigest()
 
+            if upload_args.get('msg'):
+                if upload_args['msg'].get('custom_fields'):
+                    for cf in upload_args['msg']['custom_fields']:
+                        for _custom_field in custom_fields:
+                            if _custom_field['id'] == cf:
+                                default_values['batch'][_custom_field['label_short']] = upload_args['msg']['custom_fields'][cf]
+
             args = {
                 'table': 'splitter_batches',
                 'columns': {
@@ -567,8 +574,9 @@ class Splitter:
                 json_body['datas'] = ''.join(construct_with_var(tmp_json_body['datas'], document['data']['custom_fields']))
             elif isinstance(json_body['datas'], dict):
                 for sub_key in json_body['datas']:
-                    json_body['datas'][sub_key] = ''.join(construct_with_var(tmp_json_body['datas'][sub_key],
-                                                                             document['data']['custom_fields'], sub_key))
+                    res = construct_with_var(tmp_json_body['datas'][sub_key], document['data']['custom_fields'], sub_key)
+                    if res:
+                        json_body['datas'][sub_key] = ''.join(res)
 
             for key in tmp_json_body['datas']:
                 if tmp_json_body['datas'][key] == 'doctype':
