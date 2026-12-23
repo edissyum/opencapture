@@ -364,7 +364,7 @@ export function WorkflowEditor({ module }: { module: 'verifier' | 'splitter' }) 
 
     const inputSchema = inputSchemaFields.extend(inputSchemaEndSwitchs.shape);
 
-    let processSchemaStartSwitchs: any = z.object({});
+    let processSchemaSwitchs: any;
     let processSchemaInputFields: any = z.object({
         form_id: z.any().describe(JSON.stringify({
             component: "select",
@@ -374,20 +374,13 @@ export function WorkflowEditor({ module }: { module: 'verifier' | 'splitter' }) 
             options: forms.map((f: any) => ({ label: f.label, value: f.id }))
         }))
     });
-    const processSchemaEndSwitchs: any = z.object({
-        delete_documents: z.boolean().optional().describe(JSON.stringify({
-            component: "input_switch",
-            label: t("WORKFLOWS.delete_documents"),
-            hint: t("WORKFLOWS.delete_documents_hint")
-        })),
-        use_interface: z.boolean().optional().describe(JSON.stringify({
-            component: "input_switch",
-            label: t("WORKFLOWS.use_interface")
-        }))
-    });
 
     if (module === 'verifier') {
-        processSchemaStartSwitchs = z.object({
+        processSchemaSwitchs = z.object({
+            use_interface: z.boolean().optional().describe(JSON.stringify({
+                component: "input_switch",
+                label: t("WORKFLOWS.use_interface")
+            })),
             allow_automatic_validation: z.boolean().optional().describe(JSON.stringify({
                 component: "input_switch",
                 label: t("WORKFLOWS.allow_automatic_validation"),
@@ -406,6 +399,11 @@ export function WorkflowEditor({ module }: { module: 'verifier' | 'splitter' }) 
                 component: "input_switch",
                 label: t("WORKFLOWS.api_only"),
                 hint: t("WORKFLOWS.api_only_hint")
+            })),
+            delete_documents: z.boolean().optional().describe(JSON.stringify({
+                component: "input_switch",
+                label: t("WORKFLOWS.delete_documents"),
+                hint: t("WORKFLOWS.delete_documents_hint")
             }))
         });
         processSchemaInputFields = processSchemaInputFields.extend({
@@ -443,6 +441,17 @@ export function WorkflowEditor({ module }: { module: 'verifier' | 'splitter' }) 
             }))
         });
     } else {
+        processSchemaSwitchs = z.object({
+            use_interface: z.boolean().optional().describe(JSON.stringify({
+                component: "input_switch",
+                label: t("WORKFLOWS.use_interface")
+            })),
+            delete_documents: z.boolean().optional().describe(JSON.stringify({
+                component: "input_switch",
+                label: t("WORKFLOWS.delete_documents"),
+                hint: t("WORKFLOWS.delete_documents_hint")
+            }))
+        });
         processSchemaInputFields = processSchemaInputFields.extend({
             rotation: z.string().optional().describe(JSON.stringify({
                 component: "select",
@@ -452,8 +461,7 @@ export function WorkflowEditor({ module }: { module: 'verifier' | 'splitter' }) 
         });
     }
 
-    let processSchema = processSchemaStartSwitchs.extend(processSchemaInputFields.shape);
-    processSchema = processSchema.extend(processSchemaEndSwitchs.shape);
+    const processSchema = processSchemaSwitchs.extend(processSchemaInputFields.shape);
 
     const outputSchema = z.object({
         outputs_id: z.array(z.number()).describe(JSON.stringify({
@@ -697,7 +705,7 @@ export function WorkflowEditor({ module }: { module: 'verifier' | 'splitter' }) 
 
             <StepperMantine className='p-6' active={ stepperIndex } onStepClick={ setStepperIndex }>
                 <StepperMantine.Step label={ t("WORKFLOWS.input") }>
-                    <div className='flex flex-col gap-2'>
+                    <div className='flex flex-col gap-8'>
                         <DynamicForm schema={ inputSchemaFields } control={ workflowControl } errors={ workflowErrors }
                                      grid={ 2 }/>
                         <DynamicForm schema={ inputSchemaEndSwitchs } control={ workflowControl }
@@ -772,16 +780,11 @@ export function WorkflowEditor({ module }: { module: 'verifier' | 'splitter' }) 
                 ) }
 
                 <StepperMantine.Step label={ t("WORKFLOWS.process") }>
-                    <div className='flex flex-col gap-2'>
-                        <DynamicForm schema={ processSchemaStartSwitchs } control={ workflowControl }
-                                     errors={ workflowErrors }
-                                     gap={ 2 } className='mb-2'/>
+                    <div className='flex flex-col gap-8'>
                         <DynamicForm schema={ processSchemaInputFields } control={ workflowControl }
-                                     errors={ workflowErrors }
-                                     grid={ 2 }/>
-                        <DynamicForm schema={ processSchemaEndSwitchs } control={ workflowControl }
-                                     errors={ workflowErrors }
-                                     gap={ 2 }/>
+                                     errors={ workflowErrors } grid={ 2 }/>
+                        <DynamicForm schema={ processSchemaSwitchs } control={ workflowControl } gap={ 2 }
+                                     errors={ workflowErrors } grid={ module == 'verifier' ? 2 : 1 }/>
 
                         { allowScripting && (
                             <div className='flex items-center gap-2'>
