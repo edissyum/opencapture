@@ -163,9 +163,9 @@ export class VerifierViewerComponent implements OnInit, OnDestroy {
         other         : []
     };
     pattern                 : any         = {
-        alphanum                        : '^[\\-?0-9a-zA-Z\\s\'‘]*$',
-        alphanum_extended               : '^[\\-?0-9a-zA-Z\\\/#,\\.\'‘\\s\\(\\)_\\+:]*$',
-        alphanum_extended_with_accent   : '^[\\-?0-9a-zA-Z\\u00C0-\\u017F\\\/#,\'‘\\.\\s\\(\\)\\[\\]_&°"%\\+:€$£«»]*$',
+        alphanum                        : '^[\\-?0-9a-zA-Z\\s\'‘’]*$',
+        alphanum_extended               : '^[\\-?0-9a-zA-Z\\\/#,\\.\'‘’\\s\\(\\)_\\+:]*$',
+        alphanum_extended_with_accent   : '^[\\-?0-9a-zA-Z\\u00C0-\\u017F\\\/#,\'‘’\\.\\s\\(\\)\\[\\]_&°"%\\+:€$£«»]*$',
         number_int                      : '^[\\-?0-9]*$',
         number_float                    : '^[\\-?0-9]*([.][0-9]*)*$',
         char                            : '^[A-Za-z\\s]*$',
@@ -1856,7 +1856,8 @@ export class VerifierViewerComponent implements OnInit, OnDestroy {
                     if (pattern) {
                         if (pattern.requiredPattern === this.getPattern('alphanum')) {
                             error = this.translate.instant('ERROR.alphanum_pattern');
-                        } else if (pattern.requiredPattern === this.getPattern('alphanum_extended')) {
+                        } else if (pattern.requiredPattern === this.getPattern('alphanum_extended') ||
+                            pattern.requiredPattern === this.getPattern('alphanum_extended_with_accent')) {
                             error = this.translate.instant('ERROR.alphanum_extended_pattern');
                         } else if (pattern.requiredPattern === this.getPattern('number_int')) {
                             error = this.translate.instant('ERROR.number_int_pattern');
