@@ -250,6 +250,8 @@ with app.app_context():
 
                     Log.debug('Start to construct document for e-mail n°' + str(cpt_mail) + '/' + str(len(emails)))
                     ret = mail.construct_dict(msg, batch_path, configurations, insert_doc)
+                    if 'body_error' in ret:
+                        Log.info('E-mail body could not be converted to PDF, text only version used instead : ' + ret['body_error'])
                     Log.debug('Document construction done for e-mail n°' + str(cpt_mail) + '/' + str(len(emails)))
                     Log.debug('Document constructed for e-mail n°' + str(cpt_mail) + '/' + str(len(emails)) + ' is : ' + str(ret))
 

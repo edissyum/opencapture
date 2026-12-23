@@ -329,9 +329,15 @@ class Mail:
 
 
         if insert_body_as_doc:
-            with open(primary_mail_path + 'body.pdf', 'w+b') as fp:
-                pisa.CreatePDF(html_body, dest=fp)
-            fp.close()
+            body_path = primary_mail_path + 'body.pdf'
+            try:
+                with open(body_path, 'w+b') as fp:
+                    pisa.CreatePDF(sanitize_css(html_body), dest=fp)
+            except Exception as e:
+                # Don't stop the whole process because of one e-mail, use a text only version of the body instead
+                data['body_error'] = type(e).__name__ + ': ' + str(e)
+                with open(body_path, 'w+b') as fp:
+                    pisa.CreatePDF(html_to_text_only(html_body), dest=fp)
 
             data['file'] = {
                 'filename': sanitize_filename('body' + msg_id + '.pdf'),
@@ -542,6 +548,38 @@ def str2bool(value):
     :return: Boolean
     """
     return value.lower() in "true"
+
+
+def sanitize_css(html_body):
+    """
+    Remove from <style> tags and style attributes the CSS values making xhtml2pdf crash :
+        - vertical-align it can't handle on images (center, initial, 5px, -0.1in etc.), replaced by baseline
+        - inherit, which fails when the styles of the parent come from the xhtml2pdf cache
+    """
+    allowed = ('baseline', 'top', 'middle', 'bottom', 'text-top', 'text-bottom', 'sub', 'super')
+
+    def replace_vertical_align(match):
+        value = match.group(1).strip().lower()
+        return 'vertical-align:' + (value if value in allowed else 'baseline')
+
+    def clean_css(match):
+        css = re.sub(r'[\w-]+\s*:\s*inherit\s*(?:!\s*important\s*)?(?:;|(?=["\'}<]))', '', match.group(0), flags=re.IGNORECASE)
+        return re.sub(r'vertical-align\s*:([^;"\'}<>!]+)', replace_vertical_align, css, flags=re.IGNORECASE)
+
+    return re.sub(r'<style\b.*?</style>|\bstyle\s*=\s*(?:"[^"]*"|\'[^\']*\')', clean_css, html_body,
+                  flags=re.IGNORECASE | re.DOTALL)
+
+
+def html_to_text_only(html_body):
+    """
+    Keep only the text and the line breaks of an HTML body
+    """
+    text = re.sub(r'<!--.*?-->|<(style|script|title)\b.*?</\1\s*>', '', html_body, flags=re.IGNORECASE | re.DOTALL)
+    text = re.sub(r'\s+', ' ', text)
+    text = re.sub(r'<br\b[^>]*>|</(?:p|div|tr|li|h[1-6])\s*>', '\n', text, flags=re.IGNORECASE)
+    text = html.unescape(re.sub(r'<[^>]+>', ' ', text))
+    lines = [html.escape(line.strip()) for line in text.split('\n')]
+    return '<meta http-equiv="Content-Type" content="text/html; charset=utf-8">' + '<br>'.join(lines)
 
 
 def sanitize_filename(s):
