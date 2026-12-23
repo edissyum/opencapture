@@ -108,12 +108,14 @@ jobs:
                         </Directory>
 
                         ProxyPreserveHost On
-                        ProxyPassMatch "^/([^/]+)/(ws)/(.*)$" "http://127.0.0.1:8000/\$1/\$2/\$3"
-                        ProxyPassMatch "^/(ws)/(.*)$"         "http://127.0.0.1:8000/\$1/\$2"
-                        ProxyPassReverse /ws/                 "http://127.0.0.1:8000/ws/"
+                        ProxyPassMatch "^/([^/]+)/(ws)/(.*)$"   "http://127.0.0.1:8000/\$1/\$2/\$3"
+                        ProxyPassMatch "^/(ws)/(.*)$"           "http://127.0.0.1:8000/\$1/\$2"
+                        ProxyPassMatch "^/([^/]+/api-docs(?:/.*)?)\$" "http://127.0.0.1:8000/\$1"
+                        ProxyPassReverse /ws/                   "http://127.0.0.1:8000/ws/"
 
                         RewriteEngine On
                         RewriteCond %{REQUEST_URI} !^/([^/]+/)?(ws)/
+                        RewriteCond %{REQUEST_URI} !^/[^/]+/api-docs(/|\$)
                         RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
                         RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-d
                         RewriteRule ^ /index.html [L]

@@ -17,15 +17,16 @@
 # @dev : Serena Tetart <serena.tetart@edissyum.com>
 
 import os
+import re
 import urllib.parse
 from flask_cors import CORS
-from flasgger import Swagger
+from flasgger import LazyJSONEncoder, Swagger
 from ultralytics import YOLO
 from flask_babel import Babel
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .rest.auth import limiter
-from .swagger import build_template
+from .swagger import SWAGGER_CONFIG, SWAGGER_URL, build_template
 from werkzeug.wrappers import Request
 from .main import create_classes_from_custom_id
 from flask import request, g as current_context, Flask, session, jsonify, has_request_context
@@ -42,6 +43,14 @@ class Middleware:
 
     def __call__(self, environ, start_response):
         _request = Request(environ)
+
+        # API documentation: /<custom_id>/api-docs
+        swagger_path = re.fullmatch(rf'/([^/]+){SWAGGER_URL}(/.*)?', _request.path)
+        if swagger_path and is_custom_exists(swagger_path[1]):
+            environ['SCRIPT_NAME'] = '/' + swagger_path[1]
+            environ['PATH_INFO'] = SWAGGER_URL + (swagger_path[2] or '/')
+            return self.middleware_app(environ, start_response)
+
         splitted_request = _request.path.split('ws/')
 
         domain_name = ''
@@ -113,7 +122,9 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=2, x_host=1, x_port=1)
 # per-tenant JWT secret, which is resolved per-request by the Middleware (see get_secret_key()).
 app.config['SECRET_KEY'] = os.urandom(32)
 
-Swagger(app, template=build_template())
+# LazyJSONEncoder is required to serialize the per-request basePath of the Swagger template
+app.json = LazyJSONEncoder(app)
+Swagger(app, config=SWAGGER_CONFIG, template=build_template(), merge=True)
 CORS(app, supports_credentials=True)
 limiter.init_app(app)
 

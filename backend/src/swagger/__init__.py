@@ -17,8 +17,20 @@
 
 import yaml
 from pathlib import Path
+from flask import request
+from flasgger import LazyString, Swagger
 
 SWAGGER_DIR = Path(__file__).resolve().parent
+
+# Page, assets and spec all live under this prefix, which the reverse proxies must forward to Flask
+SWAGGER_URL = '/api-docs'
+SWAGGER_CONFIG = {
+    'title': 'Open-Capture API',
+    'auth': {},
+    'specs_route': f'{SWAGGER_URL}/',
+    'static_url_path': f'{SWAGGER_URL}/static',
+    'specs': [{**Swagger.DEFAULT_CONFIG['specs'][0], 'route': f'{SWAGGER_URL}/apispec.json'}]
+}
 
 
 def _load_yaml(path: Path) -> dict:
@@ -29,6 +41,8 @@ def _load_yaml(path: Path) -> dict:
 def build_template() -> dict:
     """Assemble the global flasgger template from the YAML files of this package."""
     template = _load_yaml(SWAGGER_DIR / 'template.yml')
+    # Resolved on each request, so that "Try it out" targets the tenant used to open the documentation
+    template['basePath'] = LazyString(lambda: request.script_root or '/')
     template['parameters'] = _load_yaml(SWAGGER_DIR / 'parameters.yml')
     template['definitions'] = {
         definition_file.stem: _load_yaml(definition_file)
