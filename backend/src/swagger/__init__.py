@@ -27,6 +27,7 @@ SWAGGER_URL = '/api-docs'
 SWAGGER_CONFIG = {
     'title': 'Open-Capture API',
     'auth': {},
+    'doc_expansion': 'none',
     'specs_route': f'{SWAGGER_URL}/',
     'static_url_path': f'{SWAGGER_URL}/static',
     'specs': [{**Swagger.DEFAULT_CONFIG['specs'][0], 'route': f'{SWAGGER_URL}/apispec.json'}]
