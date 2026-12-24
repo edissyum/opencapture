@@ -998,7 +998,8 @@ def process(args, file, log, config, files, ocr, regex, database, docservers, co
                 allow_auto = False
                 break
 
-    if (supplier and (allow_auto and not supplier[2]['skip_auto_validate'])) or allow_auto or not workflow_settings['input']['apply_process']:
+    if ((supplier and (allow_auto and not supplier[2]['skip_auto_validate'])) or allow_auto
+            or not workflow_settings['input']['apply_process']):
         status = 'END'
         document_id = insert(args, files, database, datas, full_jpg_filename, file, original_file, supplier, status,
                              nb_pages, docservers, workflow_settings, log, allow_auto)
