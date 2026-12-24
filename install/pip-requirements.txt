@@ -18,7 +18,7 @@ factur-x==7.10
 kuyruk==10.2.3
 pillow==13.0.0
 imutils==0.5.4
-psycopg==3.3.10
+psycopg==3.3.11
 thefuzz==0.22.1
 werkzeug==3.1.9
 pyflakes==4.1.0
