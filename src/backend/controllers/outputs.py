@@ -26,7 +26,7 @@ from src.backend.functions import retrieve_custom_from_url
 
 def get_outputs(data):
     args = {
-        'select': ['*', ],
+        'select': ['*', 'count(*) OVER() as total'],
         'offset': data['offset'] if 'offset' in data else 0,
         'limit': data['limit'] if 'limit' in data else 'ALL',
         'where': ["status <> 'DEL'", "module = %s"],
